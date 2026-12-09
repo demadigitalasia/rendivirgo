@@ -73,12 +73,20 @@ const optNum = (args: Record<string, unknown>, key: string): number | undefined 
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 };
 
+// Tool schemas declare page/pageSize as numbers, so accept numbers (and numeric strings).
+// The API's list DTOs call the free-text filter `search`; `q` is the tool-facing alias.
 const pageQuery = (args: Record<string, unknown>): string => {
   const params = new URLSearchParams();
-  for (const key of ["page", "pageSize", "status", "paymentStatus", "source", "tag", "q"]) {
+  for (const key of ["page", "pageSize"]) {
+    const raw = optNum(args, key) ?? Number(optStr(args, key));
+    if (Number.isFinite(raw) && raw >= 1) params.set(key, String(Math.floor(raw)));
+  }
+  for (const key of ["status", "paymentStatus", "source", "tag"]) {
     const value = optStr(args, key);
     if (value) params.set(key, value);
   }
+  const search = optStr(args, "q") ?? optStr(args, "search");
+  if (search) params.set("search", search);
   return params.toString();
 };
 

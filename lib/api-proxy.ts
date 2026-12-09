@@ -9,6 +9,8 @@ export async function proxyRequest(request: NextRequest, targetPath: string): Pr
   headers.delete("host");
   headers.delete("connection");
   headers.delete("content-length");
+  // Only the server itself may send the internal throttle-bypass token.
+  headers.delete("x-rv-internal-token");
 
   const init: RequestInit & { duplex?: "half" } = {
     method: request.method,

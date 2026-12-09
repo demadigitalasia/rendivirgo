@@ -5,6 +5,7 @@ import { defaultProductWatermark, type ProductWatermarkSettings } from "@/lib/pr
 import { DEFAULT_LAPIDARY_PROCESS_PRESENTATION, type LapidaryProcessPresentation } from "@/lib/lapidary-process";
 
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:4000";
+const internalApiToken = process.env.INTERNAL_API_TOKEN;
 
 export type ApiProductImage = {
   id: string;
@@ -418,7 +419,13 @@ type ApiReadResult<T> =
 async function apiGetWithStatus<T>(path: string, options?: { revalidate?: number; language?: Language; tags?: string[]; seoAudit?: boolean }): Promise<ApiReadResult<T>> {
   try {
     const response = await fetch(`${apiOrigin}${path}`, {
-      headers: { accept: "application/json", "x-rv-language": options?.language ?? "en", ...(options?.seoAudit ? { "x-rv-seo-audit": "1" } : {}) },
+      headers: {
+        accept: "application/json",
+        "x-rv-language": options?.language ?? "en",
+        ...(options?.seoAudit ? { "x-rv-seo-audit": "1" } : {}),
+        // Server-render reads share one source address; this lets the API skip its per-IP throttle for them.
+        ...(internalApiToken ? { "x-rv-internal-token": internalApiToken } : {}),
+      },
       next: { revalidate: options?.revalidate ?? 60, ...(options?.tags ? { tags: options.tags } : {}) },
     });
     if (response.status === 404) return { status: "not-found" };

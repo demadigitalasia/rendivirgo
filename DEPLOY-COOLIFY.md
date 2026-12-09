@@ -77,6 +77,7 @@ PAYPAL_WEBHOOK_ID=<webhook id dari langkah 3b>
 RESEND_API_KEY=<API key Resend>
 EMAIL_FROM="RENDI VIRGO <orders@rendivirgo.com>"
 EMAIL_REPLY_TO=cs@rendivirgo.com
+INTERNAL_API_TOKEN=<hasil: openssl rand -hex 32 — nilai yang SAMA dipasang di app web>
 ```
 
 Konfigurasi **Storages** (agar foto produk tidak hilang saat redeploy):
@@ -130,7 +131,10 @@ Konfigurasi **Environment Variables**:
 
 ```env
 API_ORIGIN=<Internal URL aplikasi api dari langkah 3, mis. http://api-abc123:4000>
+INTERNAL_API_TOKEN=<nilai yang sama persis dengan di app api>
 ```
+
+> `INTERNAL_API_TOKEN` (min. 32 karakter) membuat render halaman storefront tidak ikut rate limit global API (300 req/menit per IP). Tanpa token ini semua pengunjung berbagi satu jatah karena render berasal dari satu alamat, dan saat ramai halaman produk bisa error 500. Token tidak pernah dikirim ke browser.
 
 > Wajib sama-sama berada di project + environment yang sama dengan `api` supaya bisa saling akses lewat internal network. Jika Internal URL tidak muncul, jalankan `docker ps` di VPS dan pakai nama container API sebagai host: `http://<nama-container>:4000`.
 

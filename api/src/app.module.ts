@@ -2,7 +2,8 @@ import { RoughMaterialsModule } from "./rough-materials/rough-materials.module";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
+import { InternalAwareThrottlerGuard } from "./common/internal-aware-throttler.guard";
 import { AuditModule } from "./audit/audit.module";
 import { AuthModule } from "./auth/auth.module";
 import { AuthRateLimitModule } from "./auth/auth-rate-limit.module";
@@ -56,7 +57,7 @@ import { UploadsModule } from "./uploads/uploads.module";
     UploadsModule,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: InternalAwareThrottlerGuard },
     { provide: APP_GUARD, useClass: AdminGuard },
   ],
 })
