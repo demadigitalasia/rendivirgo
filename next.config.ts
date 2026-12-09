@@ -72,8 +72,23 @@ const nextConfig: NextConfig = {
       destination: `/shop/cabochons/${to}`,
       permanent: true,
     }));
+    // 2026-12-09 slug cleanup (typos, "-copy" leftovers, slugs that named another stone).
+    const categorySlugRedirects = [
+      ["cabochons", "breccia-confetti-agate-cabochon-copy", "breccia-confetti-agate-cabochon-6"],
+      ["slab", "cathedral-agate-slab-copy", "frog-eggs-agate-slab-2"],
+      ["pair", "indoagate-butterfly-pairs", "indo-agate-butterfly-pair-25"],
+      ["cabochons", "sumatran-agate-red-circle-cabochon-4", "indo-agate-yin-yang-cabochon"],
+      ["decoration-stones", "calsilica-hexagon-shapr-5", "calsilica-hexagon-shape-17"],
+      ["decoration-stones", "calsilica-hexagon-shapr-6", "calsilica-hexagon-shape-18"],
+      ["cabochons", "pink-denrite-cabochon-6", "dendrite-jasper-cabochon-6"],
+    ].map(([category, from, to]) => ({
+      source: `/shop/${category}/${from}`,
+      destination: `/shop/${category}/${to}`,
+      permanent: true,
+    }));
     return [
       ...slugRedirects,
+      ...categorySlugRedirects,
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.rendivirgo.com" }],
