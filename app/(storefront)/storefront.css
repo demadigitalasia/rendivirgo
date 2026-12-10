@@ -1775,3 +1775,14 @@
 .storefront .wholesale-store__hero--open :is(h1, p) { color: var(--forest); }
 .storefront .wholesale-store__hero--open h1 { font-size: clamp(2rem, 4vw, 3rem); }
 .storefront .wholesale-store__hero--open .wholesale-store__hero-glow { display: none; }
+
+/* Homepage entry point for the material lines. Kept below Featured Stones so retail products stay first. */
+.storefront .home-materials .wholesale-path-card__image { height: 230px; }
+.storefront .home-materials .wholesale-path-card__body { padding: 26px; }
+.storefront .home-materials .wholesale-path-card__body h2 { font-size: clamp(1.7rem, 2.5vw, 2.35rem); }
+.storefront .home-materials .wholesale-path-card__body > p:not(.eyebrow) { font-size: .85rem; line-height: 1.75; }
+.storefront .home-materials__grid { margin-top: 4px; }
+@media (max-width: 720px) {
+  .storefront .home-materials .wholesale-path-card__image { height: 195px; }
+  .storefront .home-materials .wholesale-path-card__body { padding: 22px; }
+}

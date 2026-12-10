@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const language = await getRequestLanguage();
-  const [featuredResult, categories, siteContent, testimonials, store, heroDocument, journalResult] = await Promise.all([
+  const [featuredResult, categories, siteContent, testimonials, store, heroDocument, journalResult, materialsSlab] = await Promise.all([
     getProducts({ featured: true, pageSize: 8 }, language),
     getCategories(language),
     getSiteContent(language),
@@ -37,6 +37,7 @@ export default async function HomePage() {
     getPublicSettings(),
     getHeroSlides(),
     getBlogPosts({ pageSize: 3 }, language),
+    getProducts({ category: "slab", pageSize: 1, sort: "featured" }, language),
   ]);
 
   let featuredPool = featuredResult.products;
@@ -97,6 +98,10 @@ export default async function HomePage() {
         siteContent={siteContent}
         testimonials={testimonials}
         articles={journalResult.posts}
+        materialsImages={{
+          dial: "/images/rendi-virgo-hero-stones.webp",
+          architectural: materialsSlab.products[0]?.images[0] ?? "/images/wholesale/rough-materials-banner.png",
+        }}
         whatsapp={store.store.whatsapp}
         whatsappSecondary={store.store.whatsappSecondary}
       />

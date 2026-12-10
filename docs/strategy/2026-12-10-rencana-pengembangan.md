@@ -127,6 +127,8 @@ Sekarang: *Authentic Indonesian Stones — Worldwide Shipping*. Usulan bergantia
 
 Perkiraan panjang turun dari ±5.800 px ke ±4.800 px pada lebar 1024.
 
+**Catatan implementasi (10 Des):** blok "Materials for makers & designers" ditaruh **setelah Featured Stones**, bukan sebelum kategori, agar produk retail tetap lebih dulu. Pindahkan ke posisi 3 hanya setelah data konversi mendukung.
+
 ### 4.2 Slide hero
 Diatur di **Admin → Content → Home** (editor hero). Skema slide sudah mendukung gambar, teks EN/ID, dua tombol, dan kartu produk/info.
 
