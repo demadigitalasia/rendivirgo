@@ -57,6 +57,7 @@ export type ApiProduct = {
   videoUrl: string | null;
   featured: boolean;
   fragile: boolean;
+  sellInWholesale?: boolean;
   images: ApiProductImage[];
   imageUrls: string[];
   variants: ApiVariant[];
@@ -361,6 +362,7 @@ export function mapProduct(item: ApiProduct): Product {
     origin: displayOrigin,
     mohsHardness: item.mohsHardness,
     price: item.price,
+    wholesale: item.sellInWholesale ?? false,
     currency: "USD",
     unit: item.unit,
     stockModel: item.stockModel,

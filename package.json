@@ -15,7 +15,8 @@
     "build:api": "npm --prefix api run build",
     "db:migrate": "npm --prefix api run prisma:migrate",
     "db:seed": "npm --prefix api run db:seed",
-    "db:studio": "npm --prefix api run prisma:studio"
+    "db:studio": "npm --prefix api run prisma:studio",
+    "products:audit": "node scripts/product-name-proposals.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",

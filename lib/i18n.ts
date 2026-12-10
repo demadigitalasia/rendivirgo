@@ -82,6 +82,7 @@ const en = {
     available: "Available",
     oneOfAKind: "One of a Kind",
     viewAll: "View all stones",
+    alsoWholesale: "Also available wholesale",
     addedToast: (name: string) => `${name} added to your cart.`,
   },
   contentUnavailable: {
@@ -782,6 +783,7 @@ const id: Copy = {
     available: "Tersedia",
     oneOfAKind: "Satu-satunya",
     viewAll: "Lihat semua batu",
+    alsoWholesale: "Juga tersedia wholesale",
     addedToast: (name: string) => `${name} ditambahkan ke keranjang.`,
   },
   contentUnavailable: {

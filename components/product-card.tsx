@@ -24,6 +24,9 @@ export function ProductCard({ product }: { product: Product }) {
   const outOfStock = !hasVariants && product.stockModel === "Quantity" && maxQuantity === 0;
   const reachedLimit = hasVariants ? !variantsInStock : inCart >= maxQuantity;
   const [wishlisted, setWishlisted] = useState(false);
+  const dimensions = product.dimensionsMm?.length && product.dimensionsMm.width
+    ? `${product.dimensionsMm.length} × ${product.dimensionsMm.width}${product.dimensionsMm.height ? ` × ${product.dimensionsMm.height}` : ""} mm`
+    : null;
 
   useEffect(() => {
     try {
@@ -101,6 +104,12 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/shop/${product.categorySlug}/${product.slug}`} className="product-card__name" lang={product.contentLocale}>
           {product.name}
         </Link>
+        {dimensions ? <p className="product-card__dimensions">{dimensions}</p> : null}
+        {product.wholesale && !product.sku.startsWith("DEMO-WH-") ? (
+          <Link className="product-card__wholesale" href={`/wholesale/finished?product=${product.slug}`}>
+            {t.common.alsoWholesale}<span aria-hidden="true">↗</span>
+          </Link>
+        ) : null}
         <div className="product-card__footer">
           <strong>{formatUSD(product.price, language)}</strong>
           {hasVariants && !unavailable && variantsInStock ? (
