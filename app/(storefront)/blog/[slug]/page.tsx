@@ -104,7 +104,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     publisher: {
       "@type": "Organization",
       name: "RENDI VIRGO",
-      logo: { "@type": "ImageObject", url: absoluteUrl("/brand/rendi-virgo-primary.webp") },
+      logo: { "@type": "ImageObject", url: absoluteUrl("/brand/rendi-virgo-flat-green.webp") },
     },
     inLanguage: post.contentLocale ?? language,
     mainEntityOfPage: absoluteUrl(localizedPath(`/blog/${post.slug}`, language)),

@@ -66,7 +66,7 @@ export default async function HomePage() {
     "@type": "Organization",
     name: store.store.name || "RENDI VIRGO",
     url: siteUrl(),
-    logo: absoluteUrl("/brand/rendi-virgo-primary.webp"),
+    logo: absoluteUrl("/brand/rendi-virgo-flat-green.webp"),
     email: store.store.email || undefined,
     address: store.store.address
       ? { "@type": "PostalAddress", streetAddress: store.store.address }

@@ -1386,3 +1386,87 @@ model RoughMaterial {
 
   @@index([isPublished, sortOrder])
 }
+
+// B2B material request from the Dial & Precision and Architectural lines.
+model MaterialInquiry {
+  id             String                     @id @default(cuid())
+  reference      String                     @unique
+  submissionKey  String?                    @unique
+  line           MaterialInquiryLine
+  name           String
+  email          String
+  company        String?
+  website        String?
+  country        String
+  requestType    MaterialInquiryRequestType
+  formatSize     String?
+  quantity       MaterialInquiryQuantity?
+  materialPreference String[]              @default([])
+  targetDate     MaterialInquiryTargetDate?
+  currency       String?
+  message        String
+  shippingAddress String?
+  sourcePath     String?
+  status         MaterialInquiryStatus      @default(New)
+  adminNotes     String?
+  quoteAmount    Decimal?                   @db.Decimal(12, 2)
+  quoteCurrency  String?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  media MaterialInquiryMedia[]
+
+  @@index([status, createdAt])
+  @@index([line, createdAt])
+  @@index([email])
+}
+
+model MaterialInquiryMedia {
+  id           String   @id @default(cuid())
+  inquiryId    String
+  storagePath  String
+  originalName String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+
+  inquiry MaterialInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId, createdAt])
+}
+
+enum MaterialInquiryLine {
+  DialPrecision
+  Architectural
+  Wholesale
+  Other
+}
+
+enum MaterialInquiryRequestType {
+  SampleKit
+  Quotation
+  Question
+}
+
+enum MaterialInquiryQuantity {
+  Range1to10
+  Range10to50
+  Range50to250
+  Range250plus
+}
+
+enum MaterialInquiryTargetDate {
+  ASAP
+  OneToThreeMonths
+  ThreeToSixMonths
+  Unknown
+}
+
+enum MaterialInquiryStatus {
+  New
+  Qualified
+  SampleSent
+  Quoted
+  Won
+  Lost
+}

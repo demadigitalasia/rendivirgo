@@ -16,6 +16,7 @@ import { EmailModule } from "./email/email.module";
 import { HealthModule } from "./health/health.module";
 import { GoogleSearchConsoleModule } from "./search-console/google-search-console.module";
 import { InboxModule } from "./inbox/inbox.module";
+import { InquiriesModule } from "./inquiries/inquiries.module";
 import { LapidaryModule } from "./lapidary/lapidary.module";
 import { MaintenanceModule } from "./maintenance/maintenance.module";
 import { NewsletterModule } from "./newsletter/newsletter.module";
@@ -45,6 +46,7 @@ import { UploadsModule } from "./uploads/uploads.module";
     HealthModule,
     GoogleSearchConsoleModule,
     InboxModule,
+    InquiriesModule,
     LapidaryModule,
     MaintenanceModule,
     NewsletterModule,

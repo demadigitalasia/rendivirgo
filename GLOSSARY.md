@@ -17,7 +17,10 @@ A person or business represented by a customer profile used for order, contact, 
 A customer's verified login identity for private self-service features. It is associated with one customer profile; the account controls access, while the profile holds the customer's commerce and contact history.
 
 **Wholesale access**:
-An admin-granted permission associated with a verified customer account and customer profile. It enables access to the private Wholesale catalog and Wholesale checkout without creating a separate login.
+An admin-granted permission associated with a verified customer account and customer profile. It enables wholesale pricing and Wholesale checkout without creating a separate login; the wholesale catalog itself is public.
+
+**Material inquiry**:
+A B2B request from the Dial & Precision or Architectural & Interior line for a sample kit, quotation or question. It records the contact, format, quantity, brief and private attachments; pricing and production are handled after the studio reviews it.
 
 **Lapidary Request**:
 A customer's inquiry for stone cutting or shaping services. It records the material source, requested work, dimensions, and references; customer supplied material moves into studio work only after the customer accepts the service estimate and the studio receives the stone.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useCopy } from "@/components/providers";
 
 type FormValues = { name: string; email: string; phone: string; subject: string; body: string; website: string };
@@ -14,6 +14,13 @@ export function ContactForm() {
   const [values, setValues] = useState<FormValues>(emptyForm);
   const [validationError, setValidationError] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
+
+  // Material line pages link here with ?topic=… so the request arrives with the right subject.
+  useEffect(() => {
+    const topic = new URLSearchParams(window.location.search).get("topic")?.trim();
+    if (!topic) return;
+    setValues((current) => current.subject ? current : { ...current, subject: topic.slice(0, 200) });
+  }, []);
 
   const update = (field: keyof FormValues) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setValues((current) => ({ ...current, [field]: event.target.value }));

@@ -28,6 +28,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths: { path: string; priority: number; changeFrequency: "weekly" | "monthly" }[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/shop", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/materials", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/materials/dial-precision", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/materials/architectural", priority: 0.8, changeFrequency: "monthly" },
     { path: "/about-us", priority: 0.7, changeFrequency: "monthly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.6, changeFrequency: "monthly" },
