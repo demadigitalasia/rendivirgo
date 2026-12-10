@@ -1,7 +1,7 @@
 # Rencana Pengembangan Website RENDI VIRGO
 
 **Versi:** 2.0 · **Tanggal:** 10 Desember 2026
-**Status:** Draf untuk disetujui pemilik. Fase 1–2 sudah masuk branch `feat/trust-fixes-open-wholesale` (belum di `main`/deploy); fase 3a–3b dikerjakan di repo lokal.
+**Status:** Draf untuk disetujui pemilik. Fase 1–2 sudah merge ke `main` (PR #2) dan live. Fase 3a–3b plus blok homepage sudah di branch `feat/trust-fixes-open-wholesale` (commit `1eb91f3`, `ea0c5ee`), belum merge/deploy.
 **Dokumen pasangan:** [Arah bisnis](2026-12-10-arah-pengembangan-bisnis.md) · [Audit desain](../audits/2026-12-10-audit-desain-dan-rekomendasi.md) · [Diagnosis trafik](../audits/2026-12-08-traffic-diagnosis.md)
 **Arsip (tidak dipakai):** `docs/redesign/2026-12-10-hallform-design-spec.md`, `docs/redesign/2026-12-10-website-repositioning-plan.md`
 
@@ -127,7 +127,7 @@ Sekarang: *Authentic Indonesian Stones — Worldwide Shipping*. Usulan bergantia
 
 Perkiraan panjang turun dari ±5.800 px ke ±4.800 px pada lebar 1024.
 
-**Catatan implementasi (10 Des):** blok "Materials for makers & designers" ditaruh **setelah Featured Stones**, bukan sebelum kategori, agar produk retail tetap lebih dulu. Pindahkan ke posisi 3 hanya setelah data konversi mendukung.
+**Catatan implementasi (10 Des):** blok "Materials for makers & designers" sudah ada di branch (`ea0c5ee`) dan ditaruh **setelah Featured Stones**, bukan sebelum kategori, agar produk retail tetap lebih dulu. Pindahkan ke posisi 3 hanya setelah data konversi mendukung.
 
 ### 4.2 Slide hero
 Diatur di **Admin → Content → Home** (editor hero). Skema slide sudah mendukung gambar, teks EN/ID, dua tombol, dan kartu produk/info.
@@ -506,17 +506,17 @@ Semua pekerjaan dilakukan di repo lokal lalu ditinjau. Deploy ke produksi hanya 
 
 ---
 
-**Status fase 1 (10 Des 2026):** selesai di repo lokal; masuk commit `541c630` di branch fitur (belum di `main`/deploy). Masih manual di admin produksi: nonaktifkan 3 testimoni contoh dan ganti foto moss agate di slide hero.
+**Status fase 1 (10 Des 2026):** sudah merge ke `main` melalui PR #2 dan live. Masih manual di admin produksi: nonaktifkan 3 testimoni contoh dan ganti foto moss agate di slide hero.
 
 ---
 
-**Status fase 2 (10 Des 2026):** selesai dan diuji di lokal; masuk commit `541c630` di branch fitur (belum deploy). Sebelum deploy: cek isi katalog wholesale produksi (produk tanpa foto dan SKU `DEMO-WH-` otomatis disembunyikan dari publik). Akun uji lokal: `tmp/wholesale-demo-accounts.txt`; batalkan data uji dengan `cd api && node ../tmp/wholesale-local-demo.cjs --revert`.
+**Status fase 2 (10 Des 2026):** sudah merge ke `main` melalui PR #2 dan live (`/wholesale/finished` terbuka, ada di sitemap). Sebelum membuka lebih jauh: cek isi katalog wholesale produksi (produk tanpa foto dan SKU `DEMO-WH-` otomatis disembunyikan dari publik). Akun uji lokal: `tmp/wholesale-demo-accounts.txt`; batalkan data uji dengan `cd api && node ../tmp/wholesale-local-demo.cjs --revert`.
 
 ---
 
-**Status fase 3a (10 Des 2026):** selesai di repo lokal, belum di-commit/deploy. Sudah ada: route key `materials`, menu Materials (desktop & mobile), kolom footer "For makers & designers", halaman `/materials`, `/materials/dial-precision`, `/materials/architectural`, logo datar + favicon, entri sitemap, JSON-LD `Service`, event GA4 `view_line`/`click_whatsapp`, dan prefill topik di form kontak.
+**Status fase 3a (10 Des 2026):** selesai, sudah di-push ke branch `feat/trust-fixes-open-wholesale`; belum merge/deploy. Sudah ada: route key `materials`, menu Materials (desktop & mobile), kolom footer "For makers & designers", halaman `/materials`, `/materials/dial-precision`, `/materials/architectural`, logo datar + favicon, entri sitemap, JSON-LD `Service`, event GA4 `view_line`/`click_whatsapp`, dan prefill topik di form kontak.
 
-**Status fase 3b (10 Des 2026):** selesai di repo lokal, belum di-commit/deploy. Model `MaterialInquiry` + media privat, endpoint publik dengan honeypot/rate limit, form di kedua halaman lini, halaman admin dengan status/catatan/quote + balas email, email pembeli + admin, event GA4 `generate_lead`/`request_sample`, dan migrasi `20261210170000_material_inquiries`.
+**Status fase 3b (10 Des 2026):** selesai, sudah di-push ke branch `feat/trust-fixes-open-wholesale`; belum merge/deploy. Model `MaterialInquiry` + media privat, endpoint publik dengan honeypot/rate limit, form di kedua halaman lini, halaman admin dengan status/catatan/quote + balas email, email pembeli + admin, event GA4 `generate_lead`/`request_sample`, dan migrasi `20261210170000_material_inquiries`.
 
 **Catatan 3b:** email dikirim langsung lewat `EmailService` (bukan antrean outbox); bila Resend belum dikonfigurasi, inquiry tetap tersimpan dan kegagalan email dicatat di log. Model dipisahkan dari `LapidaryRequest` dan `Message`; alasannya di `docs/adr/0002-material-inquiries.md`.
 
