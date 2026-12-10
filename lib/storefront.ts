@@ -775,3 +775,24 @@ export function formatPageBody(body: string) {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+/** Wholesale listing anyone may see. It deliberately has no price or stock-count fields. */
+export type PublicWholesaleCatalog = {
+  items: Array<{
+    id: string; slug: string; name: string; sku: string; categorySlug: string; categoryName: string;
+    stoneType: string; origin: string; condition: string; tone: string; description: string; unit: string;
+    stockModel: string; imageUrl: string | null; available: boolean;
+    variants: Array<{ id: string; name: string; sku: string; available: boolean }>;
+  }>;
+  categories: Array<{ slug: string; name: string; count: number }>;
+  stoneTypes: string[];
+  origins: string[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+};
+
+export async function getPublicWholesaleCatalog(search: URLSearchParams) {
+  return apiGet<PublicWholesaleCatalog>(`/api/wholesale/catalog/public?${search.toString()}`, { revalidate: 60 });
+}

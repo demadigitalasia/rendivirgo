@@ -93,30 +93,6 @@ const pages = [
   },
 ];
 
-const testimonials = [
-  {
-    customerName: "Amelia R.",
-    location: "Melbourne, Australia",
-    quote: "The moss agate cabochon is even richer in person. Packed beautifully and arrived faster than expected.",
-    rating: 5,
-    sortOrder: 1,
-  },
-  {
-    customerName: "Kenji T.",
-    location: "Osaka, Japan",
-    quote: "Third order from RENDI VIRGO. The origin notes on each stone make collecting genuinely educational.",
-    rating: 5,
-    sortOrder: 2,
-  },
-  {
-    customerName: "Sofia M.",
-    location: "Lisbon, Portugal",
-    quote: "A one-of-a-kind jasper for my bench. The photos were honest and the stone matched perfectly.",
-    rating: 5,
-    sortOrder: 3,
-  },
-];
-
 const siteSettings: Record<string, unknown> = {
   "store.name": "RENDI VIRGO",
   "store.tagline": "Indonesian natural stones, from our hands to yours.",
@@ -406,10 +382,7 @@ async function main() {
   }
   console.log(`  pages: ${pages.length}`);
 
-  const testimonialCount = await prisma.testimonial.count();
-  if (testimonialCount === 0) {
-    await prisma.testimonial.createMany({ data: testimonials });
-  }
+  // Testimonials are never seeded: only real buyer feedback, added from the admin.
 
   const bannerCount = await prisma.banner.count();
   if (bannerCount === 0) {

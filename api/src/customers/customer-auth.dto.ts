@@ -3,7 +3,7 @@ import { IsBoolean, IsEmail, IsIn, IsUrl, Matches, IsOptional, IsString, MaxLeng
 export class CustomerRegisterDto {
   @IsOptional()
   @IsString()
-  @Matches(/^\/(?:wholesale\/(?:finished|checkout)|id\/wholesale\/(?:finished|checkout)|account\/lapidary(?:\?claim=[A-Za-z0-9_-]{43})?)$/)
+  @Matches(/^(?:(?:\/id)?\/wholesale\/(?:finished|checkout)(?:\?[A-Za-z0-9=&%+._-]{1,300})?|\/account\/lapidary(?:\?claim=[A-Za-z0-9_-]{43})?)$/)
   next?: string;
 
   @IsEmail()

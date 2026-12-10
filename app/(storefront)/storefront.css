@@ -92,6 +92,7 @@
 .storefront .nature-note .text-button { margin-top: 20px; }
 .storefront .nature-note__art { position: relative; isolation: isolate; padding: 30px 0 10px; }
 .storefront .nature-note__art img { position: relative; width: 100%; height: auto; filter: drop-shadow(0 18px 18px #26392e10); }
+.storefront .nature-note__photo { display: block; width: min(100%, 420px); margin: 0 auto; border-radius: 50% 50% 12px 12px; overflow: hidden; }
 .storefront .nature-note__orbit { position: absolute; z-index: -1; inset: -5% 7%; border: 1px solid #c6cdb94d; border-radius: 50%; transform: rotate(-15deg); background: radial-gradient(ellipse, #e9ecdc70, transparent 68%); }
 .storefront .nature-note__annotation { display: block; text-align: center; margin-top: 12px; font: italic .8rem var(--font-display); color: var(--muted); }
 .storefront .home-section { padding-top: 70px; padding-bottom: 80px; }
@@ -761,7 +762,9 @@
   .storefront .journal-hero__grid { padding-top: 20px; }
   .storefront .article-side { position: static; }
   .storefront .whatsapp-widget { bottom: 16px; right: 16px; }
-  .storefront .whatsapp-widget__trigger { min-height: 48px; padding-inline: 14px; }
+  /* Icon only on phones so it covers as little of the page as possible. */
+  .storefront .whatsapp-widget__trigger { width: 48px; min-height: 48px; padding: 0; }
+  .storefront .whatsapp-widget__trigger > span { display: none; }
 }
 @media (max-width: 370px) {
   .storefront .hero__actions { gap: 15px; }
@@ -1747,3 +1750,26 @@
 .customer-access__content.is-verify { width: min(100%, 440px); }
 .customer-order-page__header h1 { margin: 0; overflow-wrap: anywhere; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; }
 .customer-order-page__card-heading h2 { color: #294332; font-size: 1.15rem; }
+
+/* Phones: no label below 12px. !important beats the later page-specific sheets. */
+@media (max-width: 720px) {
+  .storefront :is(.breadcrumb, .breadcrumb *, .eyebrow, .product-gallery__folio, .product-gallery__folio *,
+    .product-gallery__hint, .product-detail__read, .product-detail__share, .product-detail__share span, .product-detail__unit, .product-detail__stock, .product-detail__note,
+    .product-particulars__reference, .detail-list *, .footer-nav__toggle, .footer-label,
+    .site-footer__service-row *, .site-footer__payment-mark, .site-footer__payment-mark *,
+    .site-footer__payment-note, .site-footer__copyright, .site-footer__copyright *, .footer-legal *) { font-size: 12px !important; }
+}
+
+/* Wholesale catalog for visitors who cannot see prices yet. */
+.storefront .wholesale-access--inline { width: 100%; padding: 0; margin: 0 0 24px; scroll-margin-top: 110px; }
+.storefront .wholesale-access--inline .wholesale-access__panel { padding: 28px 32px; }
+.storefront .wholesale-access--inline h2 { font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1.2 var(--font-display); color: inherit; margin: 8px 0; }
+.storefront .wholesale-access--inline .wholesale-access__actions { margin-top: 18px; }
+.storefront .wholesale-product__gate { margin: 4px 0 12px; font-size: .84rem; font-weight: 600; color: var(--forest); }
+.storefront .wholesale-product.is-wanted { outline: 2px solid var(--bronze); outline-offset: 3px; }
+.storefront .wholesale-product__controls--gated { grid-template-columns: minmax(0, 1fr); }
+/* Visitors get a light heading so the access panel and the products stay near the top. */
+.storefront .wholesale-store .wholesale-store__hero--open { min-height: 0; padding: 4px 0 18px; margin-bottom: 0; background: none; border: 0; box-shadow: none; color: var(--forest); }
+.storefront .wholesale-store__hero--open :is(h1, p) { color: var(--forest); }
+.storefront .wholesale-store__hero--open h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.storefront .wholesale-store__hero--open .wholesale-store__hero-glow { display: none; }

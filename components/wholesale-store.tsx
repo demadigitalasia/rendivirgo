@@ -5,10 +5,12 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { ArrowIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ChevronIcon, CloseIcon, PlusIcon, RefreshIcon, SearchIcon, SparkleIcon } from "@/components/icons";
 import { WholesaleApplication } from "@/components/wholesale-application";
 import { FilterDropdown } from "@/components/filter-dropdown";
-import { useCart, useCopy } from "@/components/providers";
+import { useCart, useCopy, useLanguage } from "@/components/providers";
 import { LocalizedLink as Link } from "@/components/localized-link";
 import type { Product, ProductTone } from "@/lib/catalog";
 import { formatUSD } from "@/lib/catalog";
+import { localizedPath } from "@/lib/locale";
+import type { PublicWholesaleCatalog } from "@/lib/storefront";
 
 type WholesaleVariant = {
   id: string;
@@ -56,6 +58,33 @@ type CatalogResponse = {
 };
 type Minimums = { minimumSubtotalUsd: number; minimumPieces: number };
 type FilterChipKey = "search" | "category" | "stoneType" | "origin" | "availability" | "price";
+/** Who is looking. Only "approved" ever receives prices from the server. */
+type Viewer = "checking" | "guest" | "None" | "Pending" | "Rejected" | "approved" | "unavailable";
+type LoadedCatalog = CatalogResponse & { priced: boolean };
+
+/** The public catalog has no prices or stock counts; shape it like the private one for rendering. */
+function fromPublicCatalog(data: PublicWholesaleCatalog): LoadedCatalog {
+  return {
+    ...data,
+    priced: false,
+    items: data.items.map((item) => ({
+      ...item,
+      tone: item.tone as ProductTone,
+      unit: item.unit as Product["unit"],
+      stockModel: item.stockModel as Product["stockModel"],
+      availableQuantity: item.available ? 1 : 0,
+      wholesalePrice: null,
+      wholesalePiecesPerUnit: null,
+      weightGram: 0,
+      shippingClass: "Standard",
+      fragile: false,
+      variants: item.variants.map((variant) => ({
+        id: variant.id, name: variant.name, sku: variant.sku, availableQuantity: variant.available ? 1 : 0,
+        wholesalePrice: null, wholesalePiecesPerUnit: null, weightGram: 0,
+      })),
+    })),
+  };
+}
 
 const DEMO_GEM_PHOTO_POSITION: Record<string, { column: number; row: number }> = {
   "moss agate": { column: 0, row: 0 },
@@ -140,10 +169,12 @@ function toCartProduct(item: WholesaleProduct): Product {
   };
 }
 
-function WholesaleCard({ item }: { item: WholesaleProduct }) {
+type Gate = { priceNote: string; actionLabel: string; onAction: (slug: string) => void };
+
+function WholesaleCard({ item, gate, highlighted }: { item: WholesaleProduct; gate: Gate | null; highlighted: boolean }) {
   const { addToCart, quantityInCart } = useCart();
   const variantDropdownId = `wholesale-variant-${useId().replace(/:/g, "")}`;
-  const [variantId, setVariantId] = useState(() => [...item.variants].sort((a, b) => (a.wholesalePrice ?? item.wholesalePrice ?? Infinity) - (b.wholesalePrice ?? item.wholesalePrice ?? Infinity))[0]?.id ?? "");
+  const [variantId, setVariantId] = useState(() => [...item.variants].sort((a, b) => Number(b.availableQuantity > 0) - Number(a.availableQuantity > 0) || (a.wholesalePrice ?? item.wholesalePrice ?? Infinity) - (b.wholesalePrice ?? item.wholesalePrice ?? Infinity))[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const product = useMemo(() => toCartProduct(item), [item]);
   const variant = item.variants.find((entry) => entry.id === variantId);
@@ -154,7 +185,7 @@ function WholesaleCard({ item }: { item: WholesaleProduct }) {
   const demoPosition = demoPhotoPosition(item);
 
   return (
-    <article className="wholesale-product">
+    <article className={`wholesale-product${highlighted ? " is-wanted" : ""}`} id={`wholesale-${item.slug}`}>
       <div className="wholesale-product__visual">
         {item.imageUrl ? (
           <img src={item.imageUrl} alt={item.name} loading="lazy" />
@@ -175,18 +206,20 @@ function WholesaleCard({ item }: { item: WholesaleProduct }) {
           </div>
         )}
         <span className={`wholesale-product__availability${available <= 0 ? " is-out" : ""}`}>
-          <span aria-hidden="true" />{available > 0 ? `${available} available` : "Out of stock"}
+          <span aria-hidden="true" />{available <= 0 ? "Out of stock" : gate ? "In stock" : `${available} available`}
         </span>
       </div>
       <div className="wholesale-product__body">
         <div className="wholesale-product__meta"><span>{item.categoryName}</span><span>SKU {variant?.sku ?? item.sku}</span></div>
         <h2>{item.name}</h2>
         <p className="wholesale-product__origin">{item.stoneType} <span aria-hidden="true">·</span> {item.origin}</p>
-        <p className="wholesale-product__price">
-          {price === null ? "Price unavailable" : formatUSD(price)}
-          {price !== null ? <span> / {item.unit}</span> : null}
-        </p>
-        {item.variants.length && item.wholesaleFromPrice != null ? <small>From {formatUSD(item.wholesaleFromPrice)} / {item.unit} · final price depends on the selected option</small> : null}
+        {gate ? <p className="wholesale-product__gate">{gate.priceNote}</p> : (
+          <p className="wholesale-product__price">
+            {price === null ? "Price unavailable" : formatUSD(price)}
+            {price !== null ? <span> / {item.unit}</span> : null}
+          </p>
+        )}
+        {!gate && item.variants.length && item.wholesaleFromPrice != null ? <small>From {formatUSD(item.wholesaleFromPrice)} / {item.unit} · final price depends on the selected option</small> : null}
         {item.variants.length ? (
           <div className="wholesale-product__field">
             <label htmlFor={variantDropdownId}>Option</label>
@@ -199,36 +232,44 @@ function WholesaleCard({ item }: { item: WholesaleProduct }) {
               onChange={(nextVariantId) => { setVariantId(nextVariantId); setQuantity(1); }}
               options={item.variants.map((option) => ({
                 value: option.id,
-                label: `${option.name} · ${formatUSD(option.wholesalePrice ?? item.wholesalePrice ?? 0)}`,
+                label: gate ? option.name : `${option.name} · ${formatUSD(option.wholesalePrice ?? item.wholesalePrice ?? 0)}`,
               }))}
             />
           </div>
         ) : null}
-        <div className="wholesale-product__controls">
-          <label className="wholesale-product__field wholesale-product__quantity">
-            <span>Qty</span>
-            <input
-              type="number"
-              min={1}
-              max={Math.max(1, available)}
-              step={1}
-              value={quantity}
-              aria-label={`Quantity for ${item.name}`}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setQuantity(Number.isFinite(next) ? Math.min(Math.max(1, Math.trunc(next)), Math.max(1, available)) : 1);
-              }}
-            />
-          </label>
-          <button
-            className="wholesale-product__add"
-            type="button"
-            disabled={!canAdd}
-            onClick={() => addToCart(product, quantity, variantId || undefined, variant?.name)}
-          >
-            <span>{selectedInCart ? `In order · ${selectedInCart}` : "Add to order"}</span><PlusIcon size={15} />
-          </button>
-        </div>
+        {gate ? (
+          <div className="wholesale-product__controls wholesale-product__controls--gated">
+            <button className="wholesale-product__add" type="button" onClick={() => gate.onAction(item.slug)}>
+              <span>{gate.actionLabel}</span><PlusIcon size={15} />
+            </button>
+          </div>
+        ) : (
+          <div className="wholesale-product__controls">
+            <label className="wholesale-product__field wholesale-product__quantity">
+              <span>Qty</span>
+              <input
+                type="number"
+                min={1}
+                max={Math.max(1, available)}
+                step={1}
+                value={quantity}
+                aria-label={`Quantity for ${item.name}`}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setQuantity(Number.isFinite(next) ? Math.min(Math.max(1, Math.trunc(next)), Math.max(1, available)) : 1);
+                }}
+              />
+            </label>
+            <button
+              className="wholesale-product__add"
+              type="button"
+              disabled={!canAdd}
+              onClick={() => addToCart(product, quantity, variantId || undefined, variant?.name)}
+            >
+              <span>{selectedInCart ? `In order · ${selectedInCart}` : "Add to order"}</span><PlusIcon size={15} />
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -261,34 +302,41 @@ function WholesalePagination({
   );
 }
 
-export function WholesaleStore() {
+export function WholesaleStore({ initialCatalog }: { initialCatalog: PublicWholesaleCatalog | null }) {
   const router = useRouter();
   const t = useCopy();
+  const { language } = useLanguage();
+  const id = language === "id";
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
   const currentSearch = searchParams.get("search") ?? "";
-  const currentMin = searchParams.get("minPrice") ?? "";
-  const currentMax = searchParams.get("maxPrice") ?? "";
+  const wantedSlug = searchParams.get("product");
   const category = searchParams.get("category") ?? "all";
   const stoneType = searchParams.get("stoneType") ?? "all";
   const origin = searchParams.get("origin") ?? "all";
   const availability = searchParams.get("availability") ?? "all";
-  const sort = searchParams.get("sort") ?? "featured";
+  const requestedSort = searchParams.get("sort") ?? "featured";
   const pageSize = searchParams.get("pageSize") ?? "24";
   const currentPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const { lines, hydrated, clearCart } = useCart();
-  const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
+  const [viewer, setViewer] = useState<Viewer>("checking");
+  const [catalog, setCatalog] = useState<LoadedCatalog | null>(() => initialCatalog ? fromPublicCatalog(initialCatalog) : null);
   const [minimums, setMinimums] = useState<Minimums | null>(null);
   const [searchDraft, setSearchDraft] = useState(currentSearch);
+  const approved = viewer === "approved";
+  const priced = approved && catalog?.priced === true;
+  // Price filters and price sorting exist only for approved buyers.
+  const currentMin = approved ? searchParams.get("minPrice") ?? "" : "";
+  const currentMax = approved ? searchParams.get("maxPrice") ?? "" : "";
+  const sort = !approved && requestedSort.startsWith("price-") ? "featured" : requestedSort;
   const [priceDraft, setPriceDraft] = useState({ min: currentMin, max: currentMax });
+  const [applicationOpen, setApplicationOpen] = useState(false);
   const [categorySearch, setCategorySearch] = useState("");
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(!initialCatalog);
   const [error, setError] = useState("");
-  const [accessState, setAccessState] = useState<"checking" | "guest" | "pending" | "approved" | "unavailable">("checking");
-  const [accessRequestSent, setAccessRequestSent] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const wholesaleLines = lines.filter((line) => line.wholesale);
   const wholesaleSubtotal = wholesaleLines.reduce((sum, line) => sum + line.price * line.quantity, 0);
@@ -334,77 +382,59 @@ export function WholesaleStore() {
 
   useEffect(() => {
     const controller = new AbortController();
+    fetch("/api/customer-account/me", { credentials: "same-origin", cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (response.status === 401) return setViewer("guest");
+        if (!response.ok) return setViewer("unavailable");
+        const customer = await response.json();
+        if (controller.signal.aborted) return;
+        setViewer(customer?.wholesaleAccess === true ? "approved" : customer?.wholesaleStatus === "Pending" || customer?.wholesaleStatus === "Rejected" ? customer.wholesaleStatus : "None");
+      })
+      .catch(() => { if (!controller.signal.aborted) setViewer("unavailable"); });
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  // A wholesale cart only makes sense for someone who may still order.
+  useEffect(() => {
+    if (viewer !== "checking" && viewer !== "unavailable" && viewer !== "approved") clearCart("wholesale");
+  }, [clearCart, viewer]);
+
+  useEffect(() => {
+    const controller = new AbortController();
     setBusy(true);
     setError("");
     const params = new URLSearchParams(queryString);
+    params.delete("product");
     if (!params.has("pageSize")) params.set("pageSize", "24");
-    fetch(`/api/wholesale/catalog?${params.toString()}`, {
-      credentials: "same-origin",
+    if (!approved) {
+      params.delete("minPrice");
+      params.delete("maxPrice");
+      if (params.get("sort")?.startsWith("price-")) params.delete("sort");
+    }
+    fetch(`/api/wholesale/catalog${approved ? "" : "/public"}?${params.toString()}`, {
+      credentials: approved ? "same-origin" : "omit",
       cache: "no-store",
       signal: controller.signal,
     }).then(async (response) => {
-      if (response.status === 401) {
-        clearCart("wholesale");
-        setAccessState("guest");
-        return null;
-      }
-      if (response.status === 403) {
-        clearCart("wholesale");
-        setCatalog(null);
-        try {
-          const profileResponse = await fetch("/api/customer-account/me", { credentials: "same-origin", cache: "no-store", signal: controller.signal });
-          if (profileResponse.status === 401) {
-            setAccessState("guest");
-          } else if (profileResponse.ok) {
-            const customer = await profileResponse.json();
-            setAccessRequestSent(customer?.wholesaleStatus === "Pending");
-            setAccessState(customer?.wholesaleAccess === true ? "unavailable" : "pending");
-          } else {
-            setAccessState("unavailable");
-          }
-        } catch {
-          if (!controller.signal.aborted) setAccessState("unavailable");
-        }
-        return null;
+      if (approved && (response.status === 401 || response.status === 403)) {
+        // Access changed since we asked: fall back to the public catalog.
+        setViewer("unavailable");
+        return;
       }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.message || "Wholesale catalog is unavailable");
-      return data as CatalogResponse;
-    }).then((data) => {
-      if (data) {
-        setCatalog(data);
-        setAccessState("approved");
-      }
+      setCatalog(approved ? { ...(data as CatalogResponse), priced: true } : fromPublicCatalog(data as PublicWholesaleCatalog));
     }).catch((caught) => {
       if (controller.signal.aborted) return;
       setError(caught instanceof Error ? caught.message : "Wholesale catalog is unavailable");
-      void fetch("/api/customer-account/me", { credentials: "same-origin", cache: "no-store", signal: controller.signal })
-        .then(async (profileResponse) => {
-          if (controller.signal.aborted) return;
-          if (profileResponse.status === 401) {
-            setAccessState("guest");
-            return;
-          }
-          if (!profileResponse.ok) {
-            setAccessState("unavailable");
-            return;
-          }
-          const customer = await profileResponse.json();
-          if (controller.signal.aborted) return;
-          setAccessRequestSent(customer?.wholesaleStatus === "Pending");
-          setAccessState(customer?.wholesaleAccess === true ? "unavailable" : "pending");
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setAccessState("unavailable");
-        });
     }).finally(() => {
       if (!controller.signal.aborted) setBusy(false);
     });
     return () => controller.abort();
-  }, [clearCart, queryString, reloadKey, router]);
+  }, [approved, queryString, reloadKey]);
 
   useEffect(() => {
-    if (accessState !== "approved") return;
+    if (!approved) { setMinimums(null); return; }
     const controller = new AbortController();
     fetch("/api/wholesale/minimums", { credentials: "same-origin", cache: "no-store", signal: controller.signal })
       .then(async (response) => {
@@ -412,7 +442,13 @@ export function WholesaleStore() {
         if (response.ok) setMinimums(data);
       }).catch(() => undefined);
     return () => controller.abort();
-  }, [accessState]);
+  }, [approved]);
+
+  // Bring a returning buyer back to the piece they wanted to add.
+  useEffect(() => {
+    if (!wantedSlug || viewer === "checking") return;
+    document.getElementById(`wholesale-${wantedSlug}`)?.scrollIntoView({ block: "center" });
+  }, [catalog, viewer, wantedSlug]);
 
   const applyPriceRange = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -481,52 +517,74 @@ export function WholesaleStore() {
     window.requestAnimationFrame(() => document.getElementById("wholesale-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  if (accessState === "checking" || accessState === "guest" || accessState === "pending" || accessState === "unavailable") {
-    const copy = t.wholesaleAccess;
-    const isPending = accessState === "pending";
-    const isUnavailable = accessState === "unavailable";
-    const requestSubmitted = isPending && accessRequestSent;
-    return (
-      <section className="wholesale-access page-container" aria-labelledby="wholesale-access-title">
-        <div className="wholesale-access__panel">
-          <p className="wholesale-access__eyebrow"><span aria-hidden="true" />{copy.eyebrow}</p>
-          <h1 id="wholesale-access-title">{isUnavailable ? copy.unavailableTitle : requestSubmitted ? copy.requestPendingTitle : isPending ? copy.pendingTitle : copy.title}</h1>
-          <p className="wholesale-access__description">{isUnavailable ? copy.unavailableBody : requestSubmitted ? copy.requestPendingBody : isPending ? copy.pendingBody : copy.body}</p>
-          {!isUnavailable ? <ol className="wholesale-access__steps">
-            {(requestSubmitted ? copy.requestPendingSteps : isPending ? copy.pendingSteps : copy.steps).map((step, index) => <li key={step}><span aria-hidden="true">0{index + 1}</span><p>{step}</p></li>)}
-          </ol> : null}
-          {accessState === "checking" ? (
-            <p className="wholesale-access__checking" role="status">{copy.checking}</p>
-          ) : (
-            <div className="wholesale-access__actions">
-              {isUnavailable ? (
-                <button className="button button--light" type="button" onClick={() => setReloadKey((key) => key + 1)}>{copy.retry}<RefreshIcon size={16} /></button>
-              ) : isPending ? (
-                <WholesaleApplication onApproved={() => setReloadKey((key) => key + 1)} onStatusChange={(status) => setAccessRequestSent(status === "Pending")} />
-              ) : (
-                <>
-                  <Link className="button button--light" href="/account/login?next=%2Fwholesale%2Ffinished">{copy.signIn}<ArrowIcon size={16} /></Link>
-                  <Link className="button button--outline" href="/account/register?next=%2Fwholesale%2Ffinished">{copy.register}</Link>
-                </>
-              )}
-              <Link className="wholesale-access__shop-link" href="/shop">{copy.shopLink}<ArrowUpRightIcon size={15} /></Link>
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  }
+  const returnPath = (slug?: string) => {
+    const params = new URLSearchParams(queryString);
+    if (slug) params.set("product", slug);
+    const query = params.toString();
+    return encodeURIComponent(query ? `${pathname}?${query}` : pathname);
+  };
+  const showApplication = () => {
+    setApplicationOpen(true);
+    window.requestAnimationFrame(() => document.getElementById("wholesale-access")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const gate: Gate | null = priced ? null : {
+    priceNote: viewer === "guest" ? (id ? "Masuk untuk melihat harga wholesale" : "Sign in to see wholesale price")
+      : viewer === "None" ? (id ? "Ajukan akses wholesale untuk melihat harga" : "Apply for wholesale access to see price")
+      : viewer === "Pending" ? (id ? "Pengajuan Anda sedang ditinjau" : "Your application is under review")
+      : viewer === "Rejected" ? (id ? "Akses belum disetujui" : "Access not approved")
+      : viewer === "unavailable" ? (id ? "Harga belum dapat dimuat" : "Price could not be loaded")
+      : (id ? "Memeriksa akses…" : "Checking your access…"),
+    actionLabel: viewer === "Rejected" ? (id ? "Perbarui pengajuan" : "Update application") : (id ? "Tambah ke pesanan" : "Add to order"),
+    onAction: (slug) => {
+      if (viewer === "guest") router.push(localizedPath(`/account/login?next=${returnPath(slug)}`, language));
+      else if (viewer === "unavailable") setReloadKey((key) => key + 1);
+      else if (viewer === "None" || viewer === "Pending" || viewer === "Rejected") showApplication();
+    },
+  };
+  const needsApplication = viewer === "None" || viewer === "Pending" || viewer === "Rejected";
+  const banner = viewer === "approved" || viewer === "checking" ? null : {
+    guest: [id ? "Harga grosir terbuka setelah disetujui" : "Trade prices open after approval", id ? "Silakan lihat koleksinya. Masuk atau buat akun, lalu ajukan akses Wholesale untuk melihat harga dan memesan." : "Browse the collection freely. Sign in or create an account, then apply for Wholesale access to see prices and order."],
+    None: [id ? "Ajukan akses untuk melihat harga" : "Apply to see wholesale prices", id ? "Tim kami meninjau setiap akun bisnis sebelum harga dibuka." : "Our team reviews each business account before prices are shown."],
+    Pending: [t.wholesaleAccess.requestPendingTitle, t.wholesaleAccess.requestPendingBody],
+    Rejected: [id ? "Pengajuan belum disetujui" : "Your application was not approved", id ? "Anda bisa memperbarui informasi usaha dan mengajukan kembali." : "You can update your business details and apply again."],
+    unavailable: [t.wholesaleAccess.unavailableTitle, t.wholesaleAccess.unavailableBody],
+  }[viewer];
 
   return (
     <section className="wholesale-store page-container">
-      <header className="wholesale-store__hero">
+      <header className={`wholesale-store__hero${approved ? "" : " wholesale-store__hero--open"}`}>
         <div className="wholesale-store__hero-copy">
-          <p className="customer-account__eyebrow"><span aria-hidden="true" /> APPROVED CUSTOMER COLLECTION</p>
+          <p className="customer-account__eyebrow"><span aria-hidden="true" /> {approved ? "APPROVED CUSTOMER COLLECTION" : "WHOLESALE COLLECTION"}</p>
           <h1>Finished Products</h1>
-          <p>A focused collection for your next order, with member pricing and live availability.</p>
+          <p>{approved ? "A focused collection for your next order, with member pricing and live availability." : "Polished stones for retailers, studios and makers. Prices are shown to approved trade accounts."}</p>
         </div>
         <div className="wholesale-store__hero-glow" aria-hidden="true" />
       </header>
+
+      {banner ? (
+        <div className="wholesale-access wholesale-access--inline" id="wholesale-access">
+          <div className="wholesale-access__panel">
+            <p className="wholesale-access__eyebrow"><span aria-hidden="true" />{t.wholesaleAccess.eyebrow}</p>
+            <h2>{banner[0]}</h2>
+            <p className="wholesale-access__description">{banner[1]}</p>
+            <div className="wholesale-access__actions">
+              {viewer === "guest" ? (
+                <>
+                  <Link className="button button--light" href={`/account/login?next=${returnPath()}`}>{t.wholesaleAccess.signIn}<ArrowIcon size={16} /></Link>
+                  <Link className="button button--outline" href={`/account/register?next=${returnPath()}`}>{t.wholesaleAccess.register}</Link>
+                </>
+              ) : viewer === "unavailable" ? (
+                <button className="button button--light" type="button" onClick={() => setReloadKey((key) => key + 1)}>{t.wholesaleAccess.retry}<RefreshIcon size={16} /></button>
+              ) : needsApplication && !applicationOpen ? (
+                <button className="button button--light" type="button" onClick={showApplication}>{viewer === "None" ? (id ? "Ajukan akses" : "Request access") : (id ? "Lihat pengajuan" : "View application")}<ArrowIcon size={16} /></button>
+              ) : null}
+            </div>
+            {needsApplication && applicationOpen ? (
+              <WholesaleApplication onApproved={() => setReloadKey((key) => key + 1)} onStatusChange={(status) => setViewer(status === "Approved" ? "checking" : status)} />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       {minimums ? (
         <section className={`wholesale-minimum${belowMinimum ? " is-pending" : " is-ready"}`} aria-label="Wholesale minimum order">
@@ -607,7 +665,7 @@ export function WholesaleStore() {
                 ]} />
               </div>
             </div>
-            <form className="wholesale-filters__section wholesale-price-filter" onSubmit={applyPriceRange}>
+            {approved ? <form className="wholesale-filters__section wholesale-price-filter" onSubmit={applyPriceRange}>
               <div className="wholesale-filters__section-head"><h3>Wholesale from price</h3></div>
               <div className="wholesale-price-filter__fields">
                 <label><span>Min USD</span><input type="number" min="0" step="0.01" inputMode="decimal" placeholder="0" value={priceDraft.min} onChange={(event) => setPriceDraft((current) => ({ ...current, min: event.target.value }))} /></label>
@@ -616,7 +674,7 @@ export function WholesaleStore() {
               </div>
               {priceRangeInvalid ? <p className="wholesale-price-filter__error" role="alert">Maximum price must be higher than minimum price.</p> : null}
               <button className="wholesale-filters__apply" type="submit" disabled={priceRangeInvalid}>Apply price</button>
-            </form>
+            </form> : null}
           </div>
         </aside>
 
@@ -653,8 +711,7 @@ export function WholesaleStore() {
                   { value: "newest", label: "Recently added" },
                   { value: "name-asc", label: "Name: A to Z" },
                   { value: "name-desc", label: "Name: Z to A" },
-                  { value: "price-asc", label: "From price: low to high" },
-                  { value: "price-desc", label: "From price: high to low" },
+                  ...(approved ? [{ value: "price-asc", label: "From price: low to high" }, { value: "price-desc", label: "From price: high to low" }] : []),
                 ]} />
               </div>
               <div className="wholesale-catalog__page-size">
@@ -674,7 +731,7 @@ export function WholesaleStore() {
           ) : null}
           {!error && catalog && catalog.items.length > 0 ? (
             <div className={`wholesale-store__grid${busy ? " is-updating" : ""}`} aria-busy={busy}>
-              {catalog.items.map((item) => <WholesaleCard item={item} key={item.id} />)}
+              {catalog.items.map((item) => <WholesaleCard item={item} gate={gate} highlighted={item.slug === wantedSlug} key={`${item.id}-${catalog.priced}`} />)}
             </div>
           ) : null}
 
@@ -682,7 +739,7 @@ export function WholesaleStore() {
         </div>
       </div>
 
-      {hydrated && wholesaleCount > 0 ? (
+      {approved && hydrated && wholesaleCount > 0 ? (
         <aside className="wholesale-store__cart" aria-label="Wholesale order summary">
           <div className="wholesale-store__cart-mark" aria-hidden="true">{wholesaleCount}</div>
           <div className="wholesale-store__cart-copy">

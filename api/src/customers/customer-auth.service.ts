@@ -60,7 +60,7 @@ export class CustomerAuthService {
       where: { id: customer.id },
       data: { verificationTokenHash: tokenHash, verificationTokenExpiresAt: expiresAt },
     });
-    const allowedNext = ["/wholesale/finished", "/wholesale/checkout", "/id/wholesale/finished", "/id/wholesale/checkout"].includes(next ?? "")
+    const allowedNext = /^(?:\/id)?\/wholesale\/(?:finished|checkout)(?:\?[A-Za-z0-9=&%+._-]{1,300})?$/.test(next ?? "")
       ? next
       : next === "/account/lapidary" || /^\/account\/lapidary\?claim=[A-Za-z0-9_-]{43}$/.test(next ?? "")
         ? next

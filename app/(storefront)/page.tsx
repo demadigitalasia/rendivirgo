@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const language = await getRequestLanguage();
   const [featuredResult, categories, siteContent, testimonials, store, heroDocument, journalResult] = await Promise.all([
-    getProducts({ featured: true, pageSize: 4 }, language),
+    getProducts({ featured: true, pageSize: 8 }, language),
     getCategories(language),
     getSiteContent(language),
     getTestimonials(language),
@@ -39,11 +39,27 @@ export default async function HomePage() {
     getBlogPosts({ pageSize: 3 }, language),
   ]);
 
-  let featured = featuredResult.products;
-  if (!featured.length) {
-    const latest = await getProducts({ pageSize: 4, sort: "newest" }, language);
-    featured = latest.products;
+  let featuredPool = featuredResult.products;
+  if (!featuredPool.length) {
+    const latest = await getProducts({ pageSize: 8, sort: "newest" }, language);
+    featuredPool = latest.products;
   }
+  const featured = featuredPool.slice(0, 4);
+  // Decorative slots show real catalog photos; prefer one that is not already in the grid below.
+  const spotlight = [...featuredPool.slice(4), ...featured].find((product) => product.images.length);
+
+  // Only categories that actually have something to buy, illustrated by one of their own products.
+  const categoryTiles = await Promise.all(categories
+    .filter((category) => category.productCount !== 0)
+    .slice(0, 5)
+    .map(async (category) => ({
+      slug: category.slug,
+      name: category.name,
+      contentLocale: category.contentLocale,
+      imageUrl: category.imageUrl
+        || (await getProducts({ category: category.slug, pageSize: 1 }, language)).products[0]?.images[0]
+        || null,
+    })));
 
   const organization = {
     "@context": "https://schema.org",
@@ -76,9 +92,8 @@ export default async function HomePage() {
       <HomeContent
         heroDocument={heroDocument}
         featured={featured}
-        categories={categories
-          .slice(0, 5)
-          .map((category) => ({ slug: category.slug, name: category.name, imageUrl: category.imageUrl, contentLocale: category.contentLocale }))}
+        categories={categoryTiles}
+        spotlight={spotlight ? { slug: spotlight.slug, categorySlug: spotlight.categorySlug, name: spotlight.name, origin: spotlight.origin, imageUrl: spotlight.images[0] } : null}
         siteContent={siteContent}
         testimonials={testimonials}
         articles={journalResult.posts}

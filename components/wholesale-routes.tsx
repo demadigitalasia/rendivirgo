@@ -5,7 +5,7 @@ import { ArrowIcon } from "@/components/icons";
 import { useLanguage } from "@/components/providers";
 import "./rough-materials.css";
 
-export function WholesaleRoutes() {
+export function WholesaleRoutes({ finishedPhotos }: { finishedPhotos: Array<{ src: string; alt: string }> }) {
   const { language } = useLanguage();
   const id = language === "id";
   return <section className="wholesale-paths page-container">
@@ -16,8 +16,8 @@ export function WholesaleRoutes() {
     </header>
     <div className="wholesale-paths__grid">
       <Link href="/wholesale/finished" className="wholesale-path-card">
-        <div className="wholesale-path-card__image"><img src="/images/wholesale/finished-products-banner.png" alt={id ? "Cabochon agate lumut yang telah dipoles" : "Polished moss-agate cabochons and matched pair"} width={2059} height={764} /><span>01 / {id ? "KOLEKSI SIAP PAKAI" : "THE FINISHED COLLECTION"}</span></div>
-        <div className="wholesale-path-card__body"><p className="eyebrow">{id ? "UNTUK PEMBELI TERSETUJUI" : "FOR APPROVED TRADE BUYERS"}</p><h2>Finished Products</h2><p>{id ? "Batu poles dan produk pilihan dengan harga khusus wholesale. Masuk dan ajukan akses untuk mulai memesan." : "Polished stones and selected pieces with private wholesale pricing. Sign in and apply for access to start ordering."}</p><div className="wholesale-path-card__facts"><span>{id ? "Akun & persetujuan" : "Account & approval"}</span><span>{id ? "Checkout online" : "Online checkout"}</span></div><strong>{id ? "Jelajahi produk jadi" : "Explore Finished Products"}<ArrowIcon size={19} /></strong></div>
+        <div className="wholesale-path-card__image"><div className="wholesale-path-card__photos">{finishedPhotos.map((photo) => <img key={photo.src} src={photo.src} alt={photo.alt} />)}</div><span>01 / {id ? "KOLEKSI SIAP PAKAI" : "THE FINISHED COLLECTION"}</span></div>
+        <div className="wholesale-path-card__body"><p className="eyebrow">{id ? "KATALOG TERBUKA · HARGA UNTUK AKUN TERSETUJUI" : "OPEN CATALOG · TRADE PRICES ON APPROVAL"}</p><h2>Finished Products</h2><p>{id ? "Lihat batu poles dan produk pilihan kami. Harga wholesale dan pemesanan terbuka setelah akun disetujui." : "Browse polished stones and selected pieces. Wholesale prices and ordering open once your account is approved."}</p><div className="wholesale-path-card__facts"><span>{id ? "Akun & persetujuan" : "Account & approval"}</span><span>{id ? "Checkout online" : "Online checkout"}</span></div><strong>{id ? "Jelajahi produk jadi" : "Explore Finished Products"}<ArrowIcon size={19} /></strong></div>
       </Link>
       <Link href="/wholesale/rough" className="wholesale-path-card wholesale-path-card--rough">
         <div className="wholesale-path-card__image"><img src="/images/wholesale/rough-materials-banner.png" alt={id ? "Bongkahan batu alam mentah" : "Unpolished natural rough stone blocks"} width={2056} height={765} /><span>02 / {id ? "BAHAN DARI ALAM" : "THE RAW POSSIBILITIES"}</span></div>

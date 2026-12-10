@@ -10,4 +10,3 @@
 - API health: status ok, database up, uploads up.
 - Browser confirms homepage motion initialized (`data-scroll-motion=ready`).
 
-The separate Vercel target is not connected to the live domain. Its automatic deployment still reports Error; the live Coolify deployment above completed successfully.

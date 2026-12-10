@@ -14,9 +14,10 @@ import { JournalCard } from "@/components/journal-card";
 import { type Product } from "@/lib/catalog";
 import type { ApiBlogPost, ApiTestimonial, SiteContent } from "@/lib/storefront";
 
-export function HomeContent({ featured, categories, siteContent, testimonials, articles, whatsapp, whatsappSecondary, heroDocument }: {
+export function HomeContent({ featured, categories, spotlight, siteContent, testimonials, articles, whatsapp, whatsappSecondary, heroDocument }: {
   heroDocument: HeroDocument;
   featured: Product[];
+  spotlight: { slug: string; categorySlug: string; name: string; origin: string; imageUrl: string } | null;
   categories: Array<{ slug: string; name: string; imageUrl?: string | null; contentLocale: "en" | "id" }>;
   siteContent: SiteContent;
   testimonials: ApiTestimonial[];
@@ -26,7 +27,6 @@ export function HomeContent({ featured, categories, siteContent, testimonials, a
 }) {
   const t = useCopy();
   const { language } = useLanguage();
-  const editorialForms: Record<string, string> = { cabochons: "cabochons", pair: "pair", rough: "rough", slab: "slab", specimen: "specimen" };
 
   return (
     <div className="home-page">
@@ -48,12 +48,16 @@ export function HomeContent({ featured, categories, siteContent, testimonials, a
           <p>{t.home.introBody}</p>
           <Link href="/about-us" className="text-button">{t.home.storyLink}<ArrowIcon /></Link>
         </div>
-        <div className="nature-note__art" data-home-reveal="visual" aria-hidden="true">
-          <span className="nature-note__orbit" />
-          <Image src="/images/editorial/moss-agate-fern.webp" alt="" width={1536} height={1024}
-            sizes="(max-width: 720px) 90vw, 48vw" />
-          <span className="nature-note__annotation">Moss agate · A landscape within</span>
-        </div>
+        {spotlight ? (
+          <div className="nature-note__art" data-home-reveal="visual">
+            <span className="nature-note__orbit" aria-hidden="true" />
+            <Link href={`/shop/${spotlight.categorySlug}/${spotlight.slug}`} className="nature-note__photo">
+              <Image src={spotlight.imageUrl} alt={spotlight.name} width={900} height={900}
+                sizes="(max-width: 720px) 80vw, 34vw" />
+            </Link>
+            <span className="nature-note__annotation">{spotlight.name} · {spotlight.origin}</span>
+          </div>
+        ) : null}
       </section>
 
       {categories.length ? (
@@ -67,14 +71,11 @@ export function HomeContent({ featured, categories, siteContent, testimonials, a
           <div className="category-grid" data-home-stagger>
             {categories.map((category, index) => {
               const categoryImage = category.imageUrl;
-              const editorialForm = !categoryImage ? editorialForms[category.slug] : null;
               return (
-                <Link className={`category-tile ${categoryImage ? "category-tile--has-image" : editorialForm ? "category-tile--editorial" : ""}`}
+                <Link className={`category-tile${categoryImage ? " category-tile--has-image" : ""}`}
                   key={category.slug} href={`/shop/${category.slug}`} lang={category.contentLocale}>
                   {categoryImage ? <Image className="category-tile__image" src={categoryImage} alt="" fill
-                    sizes="(max-width: 720px) 45vw, 20vw" /> : editorialForm ? (
-                      <span className={`category-tile__stone category-tile__stone--${editorialForm}`} aria-hidden="true" />
-                    ) : <span className="category-tile__mineral" aria-hidden="true" />}
+                    sizes="(max-width: 720px) 45vw, 20vw" /> : <span className="category-tile__mineral" aria-hidden="true" />}
                   <span className="category-tile__index" aria-hidden="true">0{index + 1}</span>
                   <div className="category-tile__caption"><span>{category.name}</span><ArrowIcon /></div>
                 </Link>

@@ -82,6 +82,7 @@ export function WhatsAppPopup({ phone, secondaryPhone }: { phone: string; second
         type="button"
         aria-expanded={open}
         aria-controls="whatsapp-widget-panel"
+        aria-label={t.home.whatsappTrigger}
         onClick={togglePopup}
       >
         <WhatsAppIcon />
