@@ -49,8 +49,15 @@ describe("content generation boundary", () => {
   for (const kind of ["product", "category", "blog"] as const) {
     it(`validates ${kind} drafts without returning publication changes`, async () => {
       const expected = Object.fromEntries(Object.keys(copyFields[kind]).map(field => [field, "Verified source copy"]));
-      globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({...expected, status: "Draft"}) } }] }));
-      assert.deepEqual(await service().generate({...input,kind}), expected);
+      // Send what each admin form sends: products and categories have a name and description, blog posts a title and body.
+      const source: Record<string, string> = kind === "blog" ? { title: "Indonesian agate", body: "Agate from Indonesia" } : { name: "Indonesian agate", description: "Agate from Indonesia" };
+      let sent: Record<string, unknown> = {};
+      globalThis.fetch = async (_url, init) => {
+        sent = JSON.parse(JSON.parse(String(init?.body)).messages[1].content).context;
+        return new Response(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({...expected, status: "Draft"}) } }] }));
+      };
+      assert.deepEqual(await service().generate({ kind, context: JSON.stringify(source) }), expected);
+      assert.deepEqual(sent, source);
       assert.throws(()=>validateCopy({...expected,metaTitle:"x".repeat(61)},kind));
     });
   }
