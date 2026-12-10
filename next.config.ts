@@ -26,8 +26,8 @@ const productionSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Vercel packages its own server output; standalone is for the Docker image.
-  output: process.env.VERCEL ? undefined : "standalone",
+  // Self-contained server bundle for the Docker image that Coolify builds.
+  output: "standalone",
   images: {
     dangerouslyAllowLocalIP: true,
     // Optimizer output for /images/* sources only inherits the short upstream TTL
