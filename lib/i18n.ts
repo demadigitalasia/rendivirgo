@@ -5,6 +5,8 @@ const en = {
   announcement: {
     authentic: "Authentic Indonesian Stones",
     worldwide: "Worldwide Shipping",
+    precision: "New: stone cut for dials & inlay",
+    trade: "Trade buyers: apply for wholesale pricing",
   },
   nav: {
     primary: "Primary navigation",
@@ -706,6 +708,8 @@ const id: Copy = {
   announcement: {
     authentic: "Batu Asli Indonesia",
     worldwide: "Pengiriman ke Seluruh Dunia",
+    precision: "Baru: batu dipotong untuk dial & inlay",
+    trade: "Pembeli bisnis: ajukan harga wholesale",
   },
   nav: {
     primary: "Navigasi utama",

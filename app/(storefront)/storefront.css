@@ -436,6 +436,7 @@
   .storefront .contact-channel--dark:hover { border-color: rgba(247, 244, 238, .3); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .storefront .announcement-message > span, .storefront .announcement-message > a { animation: none; }
   .storefront .contact-channel, .storefront .contact-socialgrid a,
   .storefront .contact-formpanel .field input, .storefront .contact-formpanel .field textarea { transition: none; }
   .storefront .contact-formpanel:focus-within { transition: none; }
@@ -838,8 +839,15 @@
 /* Store navigation and footer: one shared scale, clear grouping and safe touch areas. */
 .storefront { --header-height: 84px; }
 .storefront-header { position: sticky; top: -32px; z-index: 50; }
-.storefront .announcement-bar { min-height: 32px; padding: 0 max(var(--page-gutter), calc((100vw - 1280px) / 2)); justify-content: center; gap: 24px; background: var(--forest-deep); font-size: .75rem; letter-spacing: .05em; }
-.storefront .announcement-message { display: flex; align-items: center; gap: 18px; }
+.storefront .announcement-bar { position: relative; min-height: 32px; padding: 0 max(var(--page-gutter), calc((100vw - 1280px) / 2)); justify-content: center; gap: 24px; background: var(--forest-deep); font-size: .75rem; letter-spacing: .05em; }
+.storefront .announcement-message { display: flex; align-items: center; justify-content: center; gap: 18px; max-width: calc(100% - 38px); min-height: 32px; overflow: hidden; }
+.storefront .announcement-message > span, .storefront .announcement-message > a { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; animation: announcement-in .35s ease; }
+.storefront .announcement-message > a { display: inline-flex; align-items: center; gap: 7px; }
+.storefront .announcement-message > a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.storefront .announcement-pause { position: absolute; top: 50%; right: max(8px, calc((100vw - 1280px) / 2)); width: 24px; height: 24px; display: grid; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 50%; background: transparent; color: #f7f4ee99; cursor: pointer; transition: color .18s, background .18s; }
+.storefront .announcement-pause:hover { color: #fff; background: #ffffff1a; }
+.storefront .announcement-pause:focus-visible { outline: 2px solid var(--bronze-light); outline-offset: 2px; }
+@keyframes announcement-in { from { opacity: 0; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
 .storefront .announcement-message > i { width: 20px; height: 1px; margin: 0; background: var(--bronze-light); opacity: .6; }
 .storefront .site-header { min-height: var(--header-height); padding: 8px max(var(--page-gutter), calc((100vw - 1280px) / 2)); display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 24px; background: rgba(250,248,242,.97); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
 .storefront .brand-lockup { width: 208px; grid-column: 1; grid-row: 1; justify-self: start; }
@@ -956,8 +964,7 @@
   .storefront .brand-lockup { width: 168px; }
   .storefront .header-actions { grid-column: 2; }
   .storefront .mobile-menu-button { display: grid; }
-  .storefront .announcement-bar { justify-content: center; height: 32px; min-height: 32px; }
-  .storefront .announcement-message > span:first-child, .storefront .announcement-message > i { display: none; }
+  .storefront .announcement-bar { justify-content: center; height: 32px; min-height: 32px; font-size: .68rem; letter-spacing: .02em; }
   .storefront .main-nav { display: none; grid-area: auto; position: absolute; top: 100%; left: 0; right: 0; padding: 16px 32px 24px; max-height: calc(100dvh - var(--header-height)); overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 20px 30px #102b2312; }
   .storefront .main-nav.is-open { display: flex; animation: storefront-panel .22s var(--ease-organic); }
   .storefront .main-nav > .nav-link { padding: 12px 0; min-height: 48px; border-bottom: 1px solid var(--line); font-size: .9375rem; }
@@ -988,7 +995,7 @@
   .storefront .brand-lockup { width: 150px; }
   .storefront .header-wishlist { display: none; }
   .storefront .header-actions { gap: 0; }
-  .storefront .announcement-bar { padding-inline: var(--page-gutter); font-size: .75rem; letter-spacing: .035em; }
+  .storefront .announcement-bar { padding-inline: var(--page-gutter); font-size: .64rem; letter-spacing: 0; }
   .storefront .main-nav { padding-inline: 24px; }
   .storefront .search-panel__inner { gap: 6px; }
   .storefront .search-panel__inner > .rv-icon { display: none; }

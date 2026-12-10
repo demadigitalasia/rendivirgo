@@ -520,6 +520,8 @@ Semua pekerjaan dilakukan di repo lokal lalu ditinjau. Deploy ke produksi hanya 
 
 **Catatan 3b:** email dikirim langsung lewat `EmailService` (bukan antrean outbox); bila Resend belum dikonfigurasi, inquiry tetap tersimpan dan kegagalan email dicatat di log. Model dipisahkan dari `LapidaryRequest` dan `Message`; alasannya di `docs/adr/0002-material-inquiries.md`.
 
+**Status fase 5 (10 Des 2026):** blok "Materials for makers & designers" di homepage dan pita atas bergantian (3 pesan, jeda 5 detik, tombol jeda, hormati `prefers-reduced-motion`) selesai di branch; trust bar sudah diperbarui. Slide hero 2–3 dan penggabungan blok "A little piece of earth" ke cerita pemilik belum dikerjakan (butuh foto/keputusan).
+
 **Status fase 6 (10 Des 2026):** sebagian selesai di branch `feat/trust-fixes-open-wholesale`, belum merge/deploy. Kartu produk menampilkan dimensi (`L × W × H mm`) dan label "Also available wholesale" tanpa harga. Skrip `npm run products:audit` menghasilkan dua laporan: usulan nama dan celah data. Pratinjau dan penerapan nama tersedia di **Admin → Products → Product names**; slug tidak berubah. Nama **belum diterapkan** (menunggu tinjauan); 22 asal kosong, 256 Mohs kosong, 2 dimensi kosong, dan foto skala masih menunggu tinjauan/pemilik.
 
 ---

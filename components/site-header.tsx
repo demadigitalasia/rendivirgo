@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag, Sparkles, User, X } from "lucide-react";
 import { useCart, useCopy } from "@/components/providers";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { LocalizedLink as Link } from "@/components/localized-link";
 import { stripLocalePrefix } from "@/lib/locale";
 import { isStorefrontRouteActive, storefrontRoutes } from "@/lib/navigation";
@@ -93,9 +94,7 @@ export function SiteHeader({ categories }: { categories: ShopNavCategory[] }) {
     <header className="storefront-header" ref={headerRef} onBlur={(event) => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) { setMenuOpen(false); setShopMenuOpen(false); setMaterialsMenuOpen(false); setSearchOpen(false); }
     }}>
-      <div className="announcement-bar">
-        <div className="announcement-message"><span>{t.announcement.authentic}</span><i aria-hidden="true" /><span>{t.announcement.worldwide}</span></div>
-      </div>
+      <AnnouncementBar />
       <div className="site-header">
         <Link href="/" className="brand-lockup" aria-label="RENDI VIRGO">
           <Image src="/brand/rendi-virgo-flat-green.webp" alt="RENDI VIRGO" width={1200} height={298}
