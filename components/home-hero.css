@@ -71,10 +71,7 @@
 .hero-slider__mobile-label { display:none; }
 .storefront .hero-slider[data-animation="fade-up"] .is-active .hero-slider__heading,
 .storefront .hero-slider[data-animation="fade"] .is-active .hero-slider__heading { animation:none; }
-.storefront .hero-slider[data-animation="fade-up"] .is-active .hero-slider__heading > span { animation:hero-slide-copy .75s 100ms ease both; }
-.storefront .hero-slider[data-animation="fade"] .is-active .hero-slider__heading > span { animation:hero-slide-fade .75s 100ms ease both; }
-.storefront .hero-slider .is-active .hero-slider__heading > span:nth-child(2) { animation-delay:180ms; }
-.storefront .hero-slider .is-active .hero-slider__heading > span:nth-child(3) { animation-delay:260ms; }
+/* The headline is never faded in: it must be readable on first paint. */
 @media(max-width:720px) {
  .hero-slider__mobile-label { display:block; position:absolute; bottom:55px; left:0; font:500 .64rem var(--font-body); color:#e9ddbf; letter-spacing:.1em; }
  .hero-slider__tabs { gap:0; }
@@ -84,9 +81,6 @@
  .hero-slider__footer { gap:5px; }
  .hero-slider__tabs button { width:34px; }
  .hero-slider__controls { gap:3px; }
-}
-@media(prefers-reduced-motion:reduce) {
- .storefront .hero-slider .is-active .hero-slider__heading > span { animation:none!important; }
 }
 
 .hero-slider__tabs { flex:1; min-width:0; }

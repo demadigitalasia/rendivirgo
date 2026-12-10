@@ -33,6 +33,18 @@ class UpdateWholesaleMinimumsDto {
   minimumPieces: number;
 }
 
+/** Browsable by anyone, so it is a separate controller without CustomerGuard. */
+@Public()
+@Controller("wholesale/catalog")
+export class PublicWholesaleController {
+  constructor(private readonly ordersService: OrdersService) {}
+
+  @Get("public")
+  catalog(@Query() query: WholesaleCatalogQueryDto) {
+    return this.ordersService.publicWholesaleCatalog(query);
+  }
+}
+
 @Public()
 @UseGuards(CustomerGuard)
 @Controller("wholesale")

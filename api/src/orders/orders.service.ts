@@ -6,6 +6,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
+import { assertPriceFreeQuery, PUBLIC_WHOLESALE_WHERE, toPublicWholesaleItem } from "./wholesale-public";
 import { wholesalePriceQuery } from "./wholesale-catalog-price";
 import { ConfigService } from "@nestjs/config";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -381,8 +382,14 @@ export class OrdersService {
     return this.wholesaleMinimums();
   }
 
-  async wholesaleCatalog(customerId: string, query: WholesaleCatalogQueryDto) {
-    await this.requireWholesaleCustomer(customerId);
+  /** The catalog anyone may browse: same listing, no prices, no order controls. */
+  async publicWholesaleCatalog(query: WholesaleCatalogQueryDto) {
+    assertPriceFreeQuery(query);
+    const { products, ...listing } = await this.listWholesaleProducts(query, PUBLIC_WHOLESALE_WHERE);
+    return { items: products.map(toPublicWholesaleItem), ...listing };
+  }
+
+  private async listWholesaleProducts(query: WholesaleCatalogQueryDto, restriction: Prisma.ProductWhereInput = {}) {
     const stockModelEligibility: Prisma.ProductWhereInput = {
       OR: [
         { stockModel: "Quantity" },
@@ -390,6 +397,7 @@ export class OrdersService {
       ],
     };
     const baseWhere: Prisma.ProductWhereInput = {
+      ...restriction,
       status: "Published",
       sellInWholesale: true,
       isBulkMaterial: false,
@@ -468,6 +476,21 @@ export class OrdersService {
     });
     const products = ranked ? ranked.flatMap(({ id }) => { const product = pageProducts.find((entry) => entry.id === id); return product ? [product] : []; }) : pageProducts;
     return {
+      products,
+      categories: categories.map((category) => ({ slug: category.slug, name: category.name, count: category._count.products })),
+      stoneTypes: stoneTypes.map((entry) => entry.stoneType),
+      origins: origins.map((entry) => entry.origin),
+      total,
+      page,
+      pageSize: query.pageSize,
+      pageCount,
+    };
+  }
+
+  async wholesaleCatalog(customerId: string, query: WholesaleCatalogQueryDto) {
+    await this.requireWholesaleCustomer(customerId);
+    const { products, ...listing } = await this.listWholesaleProducts(query);
+    return {
       items: products.map((product) => ({
         id: product.id,
         slug: product.slug,
@@ -507,13 +530,7 @@ export class OrdersService {
           wholesalePiecesPerUnit: variant.wholesalePiecesPerUnit ?? product.wholesalePiecesPerUnit ?? (product.unit === "piece" ? 1 : null),
         })),
       })),
-      categories: categories.map((category) => ({ slug: category.slug, name: category.name, count: category._count.products })),
-      stoneTypes: stoneTypes.map((entry) => entry.stoneType),
-      origins: origins.map((entry) => entry.origin),
-      total,
-      page,
-      pageSize: query.pageSize,
-      pageCount,
+      ...listing,
     };
   }
 

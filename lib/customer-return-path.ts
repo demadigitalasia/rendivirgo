@@ -9,7 +9,7 @@ export function safeCustomerReturnPath(value: string | null | undefined): string
   } catch { return "/account"; }
 }
 export function wholesaleRegistrationIntent(value: string): string | undefined {
-  return ["/wholesale/finished", "/wholesale/checkout", "/id/wholesale/finished", "/id/wholesale/checkout"].includes(value) ? value : undefined;
+  return /^(?:\/id)?\/wholesale\/(?:finished|checkout)(?:\?[A-Za-z0-9=&%+._-]{1,300})?$/.test(value) ? value : undefined;
 }
 
 /** Preserve only the lapidary claim destination when an invited customer registers. */
