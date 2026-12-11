@@ -1,7 +1,6 @@
 import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getPublicSettings } from "@/lib/storefront";
-import { GoogleAnalytics } from "@/components/google-analytics";
 import "./globals.css";
 
 const fallbackTitle = "RENDI VIRGO | Authentic Indonesian Stones";
@@ -41,7 +40,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-GB" data-scroll-behavior="smooth">
       <body>
-        <GoogleAnalytics />
         {children}
       </body>
     </html>

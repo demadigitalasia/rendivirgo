@@ -6,6 +6,7 @@ import { Toaster } from "@/components/toast";
 import { getCategories, getPublicSettings } from "@/lib/storefront";
 import { StorefrontMotion } from "@/components/storefront-motion";
 import { CampaignAttributionCapture } from "@/components/campaign-attribution-capture";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import "./storefront.css";
 import { getRequestLanguage } from "@/lib/server-locale";
 
@@ -19,6 +20,7 @@ export default async function StorefrontLayout({ children }: Readonly<{ children
   return (
     <Providers productWatermark={store.productWatermark}>
       <div className="storefront">
+        <GoogleAnalytics />
         <CampaignAttributionCapture />
         <StorefrontMotion />
         <SkipLink />

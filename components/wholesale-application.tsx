@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers";
 
@@ -70,6 +71,7 @@ export function WholesaleApplication({ onApproved, onStatusChange }: { onApprove
       });
       const result = await response.json();
       if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(" · ") : result.message || "Please try again.");
+      trackEvent("wholesale_apply");
       setApplication((previous) => ({ ...previous!, ...result }));
       statusChanged.current(result.wholesaleStatus);
       window.dispatchEvent(new Event("customer-access-changed"));

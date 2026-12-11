@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HomeContent } from "@/components/home-content";
 import { absoluteUrl, siteUrl, socialMetadata } from "@/lib/seo";
-import { getHeroSlides, getBlogPosts, getCategories, getProducts, getPublicSettings, getSiteContent, getTestimonials } from "@/lib/storefront";
+import { getHeroSlides, getBlogPosts, getCategories, getProducts, getPublicSettings, getRoughMaterialPhoto, getSiteContent, getTestimonials } from "@/lib/storefront";
 import { dictionaries } from "@/lib/i18n";
 import { getRequestLanguage } from "@/lib/server-locale";
 import { localizedAlternates, localizedPath } from "@/lib/locale";
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const language = await getRequestLanguage();
-  const [featuredResult, categories, siteContent, testimonials, store, heroDocument, journalResult, materialsSlab] = await Promise.all([
+  const [featuredResult, categories, siteContent, testimonials, store, heroDocument, journalResult, materialsPhoto] = await Promise.all([
     getProducts({ featured: true, pageSize: 8 }, language),
     getCategories(language),
     getSiteContent(language),
@@ -37,7 +37,7 @@ export default async function HomePage() {
     getPublicSettings(),
     getHeroSlides(),
     getBlogPosts({ pageSize: 3 }, language),
-    getProducts({ category: "slab", pageSize: 1, sort: "featured" }, language),
+    getRoughMaterialPhoto(/petrified/i),
   ]);
 
   let featuredPool = featuredResult.products;
@@ -100,7 +100,7 @@ export default async function HomePage() {
         articles={journalResult.posts}
         materialsImages={{
           dial: "/images/rendi-virgo-hero-stones.webp",
-          architectural: materialsSlab.products[0]?.images[0] ?? "/images/wholesale/rough-materials-banner.png",
+          architectural: materialsPhoto?.src ?? "/images/wholesale/rough-materials-banner.png",
         }}
         whatsapp={store.store.whatsapp}
         whatsappSecondary={store.store.whatsappSecondary}

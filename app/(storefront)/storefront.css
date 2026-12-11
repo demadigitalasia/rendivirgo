@@ -1796,3 +1796,24 @@
   .storefront .home-materials .wholesale-path-card__image { height: 195px; }
   .storefront .home-materials .wholesale-path-card__body { padding: 22px; }
 }
+.storefront .home-closing__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Minimum 12px text on phones. !important because the sizes being raised are set across several component stylesheets. */
+@media (max-width: 760px) {
+  .storefront :is(
+    .announcement-message a, .hero__actions a, .hero-slider__mobile-label, .hero-slider__tab-number,
+    .trust-item span, .nature-note__annotation, .category-tile__index, .product-card__dimensions,
+    .product-card__footer .button, .wholesale-path-card__image span, .wholesale-path-card__facts span,
+    .owner-story__role, .journal-card__index, .journal-card__feature, .journal-card__meta span,
+    .journal-card__read-more, .product-detail__shipping-note, .field label,
+    .customer-account__eyebrow, .wholesale-access__eyebrow, .wholesale-filters__header span,
+    .wholesale-catalog__results, .wholesale-catalog__results *, .wholesale-catalog__sort,
+    .wholesale-catalog__page-size, .wholesale-catalog__page-size span,
+    .hero-slider__mobile-label *, .wholesale-filters__header p,
+    .announcement-message span, .owner-story__chapter-nav span, .owner-story__values span,
+    .testimonial-card figcaption span, .testimonial-card figcaption strong,
+    .lapidary-hero__note, .lapidary-hero__visual figcaption, .lapidary-hero__visual figcaption span,
+    .materials-process__note, .lapidary-form__full small, .materials-inquiry__materials legend,
+    .lapidary-form__full > p, .lapidary-form__privacy
+  ) { font-size: 12px !important; }
+}

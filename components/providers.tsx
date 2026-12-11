@@ -5,6 +5,7 @@ import type { Product } from "@/lib/catalog";
 import type { Copy, Language } from "@/lib/i18n";
 import { dictionaries } from "@/lib/i18n";
 import { maxQuantityFor } from "@/lib/catalog";
+import { toAnalyticsItem, trackEvent } from "@/lib/analytics";
 import type { ProductWatermarkSettings } from "@/lib/product-watermark";
 
 export type CartLine = Product & {
@@ -146,6 +147,15 @@ export function Providers({
             wholesalePiecesPerUnit: selectedVariant.wholesalePiecesPerUnit ?? product.wholesalePiecesPerUnit,
           }
         : product;
+      const added = Math.min(quantity, limit - (lines.find((line) => cartLineKey(line) === key)?.quantity ?? 0));
+      if (added > 0) {
+        trackEvent("add_to_cart", {
+          currency: "USD",
+          value: cartProduct.price * added,
+          channel: product.wholesale ? "wholesale" : "retail",
+          items: [toAnalyticsItem(cartProduct, added)],
+        });
+      }
       setLines((current) => {
         const existing = current.find((line) => cartLineKey(line) === key);
         if (existing) {

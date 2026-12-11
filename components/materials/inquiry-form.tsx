@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { CountryDropdown } from "@/components/country-dropdown";
 
@@ -135,8 +136,8 @@ export function MaterialInquiryForm({ line }: { line: LineKey }) {
       const nextReference = result.reference ?? "";
       setReference(nextReference);
       setStatus("success");
-      window.gtag?.("event", "generate_lead", { line, request_type: requestType });
-      if (requestType === "SampleKit") window.gtag?.("event", "request_sample", { line });
+      trackEvent("generate_lead", { line, request_type: requestType });
+      if (requestType === "SampleKit") trackEvent("request_sample", { line });
     } catch (caught) {
       setStatus("idle");
       setError(caught instanceof Error ? caught.message : "Your request could not be sent. Please try again.");

@@ -171,6 +171,7 @@ const en = {
     collectorsTitle: "Stones that found their people.",
     closingEyebrow: "Something to keep. Something to create.",
     closingTitle: "Your next discovery awaits.",
+    closingSamples: "Request samples",
     ownerEyebrow: "The owner's note",
     ownerTitle: "Meet RENDI VIRGO",
     ownerBody:
@@ -874,6 +875,7 @@ const id: Copy = {
     collectorsTitle: "Batu yang menemukan pemiliknya.",
     closingEyebrow: "Untuk dikoleksi. Untuk dikreasikan.",
     closingTitle: "Penemuan Anda berikutnya menanti.",
+    closingSamples: "Minta sampel",
     ownerEyebrow: "Catatan pemilik",
     ownerTitle: "Kenali RENDI VIRGO",
     ownerBody:

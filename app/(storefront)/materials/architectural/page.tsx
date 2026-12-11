@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MaterialJsonLd, MaterialLinePage, type MaterialLineData } from "@/components/materials/pages";
 import { MaterialInquiryForm } from "@/components/materials/inquiry-form";
 import { MaterialsViewEvent } from "@/components/materials/analytics";
-import { getProducts, getPublicSettings } from "@/lib/storefront";
+import { getPublicSettings, getRoughMaterialPhoto } from "@/lib/storefront";
 import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -22,14 +22,12 @@ export const metadata: Metadata = {
 };
 
 export default async function ArchitecturalPage() {
-  const [slab, { store }] = await Promise.all([
-    getProducts({ category: "slab", pageSize: 1, sort: "featured" }),
+  const [roughPhoto, { store }] = await Promise.all([
+    getRoughMaterialPhoto(/petrified/i),
     getPublicSettings(),
   ]);
 
-  const heroImage = slab.products[0]?.images[0]
-    ? { src: slab.products[0].images[0], alt: slab.products[0].name }
-    : { src: "/images/wholesale/rough-materials-banner.png", alt: "Rough Indonesian stone in the studio" };
+  const heroImage = roughPhoto ?? { src: "/images/wholesale/rough-materials-banner.png", alt: "Illustration of rough stone" };
 
   const data: MaterialLineData = {
     eyebrow: "MATERIALS · ARCHITECTURAL & INTERIOR",
@@ -37,7 +35,7 @@ export default async function ArchitecturalPage() {
     lede: "Palm root, petrified wood and agate from across Indonesia, cut and finished for interiors, villas and hospitality. Hold the samples before you specify.",
     note: "Sizes, finishes and quantities are confirmed per project.",
     heroImage,
-    heroCaption: ["MATERIAL", "INDONESIAN AGATE SLAB"],
+    heroCaption: ["MATERIAL", roughPhoto ? "ROUGH STOCK, BEFORE CUTTING" : "ILLUSTRATION"],
     primaryCta: { label: "Request a designer sample box", href: "#inquiry" },
     secondaryCta: null,
     whoTitle: "For spaces that need a material story.",

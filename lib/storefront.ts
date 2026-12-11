@@ -4,6 +4,8 @@ import type { Language } from "@/lib/i18n";
 import { defaultProductWatermark, type ProductWatermarkSettings } from "@/lib/product-watermark";
 import { DEFAULT_LAPIDARY_PROCESS_PRESENTATION, type LapidaryProcessPresentation } from "@/lib/lapidary-process";
 
+import type { RoughMaterial } from "@/lib/rough-materials";
+
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:4000";
 const internalApiToken = process.env.INTERNAL_API_TOKEN;
 
@@ -505,6 +507,14 @@ export async function getProductsWithStatus(query: ProductQuery = {}, options?: 
     total: result.data.total ?? 0,
     pageCount: result.data.pageCount ?? 1,
   };
+}
+
+/** Studio photo of real rough stock, used where a line has no finished photography yet. */
+export async function getRoughMaterialPhoto(match: RegExp): Promise<{ src: string; alt: string } | null> {
+  const materials = await apiGet<RoughMaterial[]>("/api/rough-materials");
+  if (!Array.isArray(materials)) return null;
+  const material = materials.find((entry) => match.test(entry.name) && entry.images?.[0]);
+  return material ? { src: material.images[0], alt: `Rough ${material.name}` } : null;
 }
 
 export async function getProducts(query: ProductQuery = {}, language: Language = "en") {

@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+import { trackEvent } from "@/lib/analytics";
 
 /** GA4: a material line or the materials hub was opened. */
 export function MaterialsViewEvent({ line }: { line: string }) {
   useEffect(() => {
-    window.gtag?.("event", "view_line", { line });
+    trackEvent("view_line", { line });
   }, [line]);
   return null;
 }
@@ -29,7 +24,7 @@ export function TrackedWhatsAppLink({ href, className, line, children }: {
       className={className}
       target="_blank"
       rel="noreferrer noopener"
-      onClick={() => window.gtag?.("event", "click_whatsapp", { page: window.location.pathname, line })}
+      onClick={() => trackEvent("click_whatsapp", { page: window.location.pathname, line })}
     >
       {children}
     </a>
