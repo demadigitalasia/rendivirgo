@@ -1,0 +1,3 @@
+# Material inquiries use their own model
+
+The Dial & Precision and Architectural & Interior lines need sample-kit, quotation and question requests with a follow-up status (New, Qualified, Sample sent, Quoted, Won, Lost). These are sales leads, not lapidary jobs, so they are stored in a separate `MaterialInquiry` model rather than added to the contact `Message` or `LapidaryRequest` tables. Attachments live in the private upload volume and are reachable only through the authenticated admin media endpoint. The form is public, rate-limited and honeypot-protected; prices and quotes are never shown on the public page.

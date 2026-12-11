@@ -43,6 +43,7 @@ export function SiteFooter({ socials, email }: { socials?: Record<string, string
   const [subscribeState, setSubscribeState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [exploreOpen, setExploreOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(false);
+  const [makersOpen, setMakersOpen] = useState(false);
 
   const subscribe = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,7 +93,7 @@ export function SiteFooter({ socials, email }: { socials?: Record<string, string
       <div className="page-container site-footer__grid">
         <div className="site-footer__brand">
           <Link href="/" className="footer-logo-plate" aria-label="RENDI VIRGO">
-            <Image src="/brand/rendi-virgo-footer-selected.png" alt="RENDI VIRGO" width={780} height={260} sizes="200px" />
+            <Image src="/brand/rendi-virgo-flat-ivory.webp" alt="RENDI VIRGO" width={1200} height={298} sizes="200px" />
           </Link>
           <p>{t.footer.tagline}</p>
         </div>
@@ -121,6 +122,19 @@ export function SiteFooter({ socials, email }: { socials?: Record<string, string
             <Link href="/track">{t.footer.track}</Link>
             <Link href="/orders">{t.footer.orders}</Link>
             <Link href="/faq">{t.footer.faq}</Link>
+          </div>
+        </nav>
+        <nav className="footer-nav" aria-labelledby="footer-makers-heading">
+          <h2 id="footer-makers-heading" className="footer-label">{t.footer.makers}</h2>
+          <button type="button" className="footer-nav__toggle" aria-expanded={makersOpen}
+            aria-controls="footer-makers-links" onClick={() => setMakersOpen((open) => !open)}>
+            {t.footer.makers}<span className={`footer-nav__chevron${makersOpen ? " is-open" : ""}`} aria-hidden="true" />
+          </button>
+          <div id="footer-makers-links" className={`footer-nav__links${makersOpen ? " is-open" : ""}`}>
+            <Link href="/materials/dial-precision">{t.footer.makersDial}</Link>
+            <Link href="/materials/architectural">{t.footer.makersArchitectural}</Link>
+            <Link href="/wholesale">{t.footer.makersWholesale}</Link>
+            <Link href="/lapidary/custom-order">{t.footer.makersCustom}</Link>
           </div>
         </nav>
         <div className="footer-connect">

@@ -13,11 +13,16 @@ export const storefrontRoutes = {
   wholesaleCatalog: "/wholesale/finished",
   roughMaterials: "/wholesale/rough",
   wholesaleCheckout: "/wholesale/checkout",
+  materials: "/materials",
+  materialsDial: "/materials/dial-precision",
+  materialsArchitectural: "/materials/architectural",
 } as const;
 
-export type NavigationRouteKey = "home" | "shop" | "wholesale" | "about" | "journal" | "contact" | "account";
+export type NavigationRouteKey = "home" | "shop" | "materials" | "materialsDial" | "materialsArchitectural" | "wholesale" | "about" | "journal" | "contact" | "account";
 export const navigationRouteOptions: Array<{ value: NavigationRouteKey; label: string }> = [
   { value: "home", label: "Home" }, { value: "shop", label: "Shop" },
+  { value: "materials", label: "Materials" }, { value: "materialsDial", label: "Materials · Dial & Precision" },
+  { value: "materialsArchitectural", label: "Materials · Architectural & Interior" },
   { value: "wholesale", label: "Wholesale" }, { value: "about", label: "About us" },
   { value: "journal", label: "Journal" }, { value: "contact", label: "Contact" },
   { value: "account", label: "Customer account" },

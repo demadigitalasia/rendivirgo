@@ -9,6 +9,9 @@ const NAVIGATION_SETTING_KEY = "navigation.primary";
 const ROUTE_PATHS = {
   home: "/",
   shop: "/shop",
+  materials: "/materials",
+  materialsDial: "/materials/dial-precision",
+  materialsArchitectural: "/materials/architectural",
   wholesale: "/wholesale",
   about: "/about-us",
   journal: "/blog",
@@ -97,6 +100,18 @@ export class NavigationService {
     return [
       { id: "home", labelEn: "Home", labelId: "Beranda", target: { type: "route", route: "home" }, enabled: true, openInNewTab: false, children: [] },
       { id: "shop", labelEn: "Shop", labelId: "Belanja", target: { type: "route", route: "shop" }, enabled: true, openInNewTab: false, children: categoryItems },
+      {
+        id: "materials",
+        labelEn: "Materials",
+        labelId: "Material",
+        target: { type: "route", route: "materials" },
+        enabled: true,
+        openInNewTab: false,
+        children: [
+          { id: "materials-dial", labelEn: "Dial & Precision", labelId: "Dial & Precision", target: { type: "route", route: "materialsDial" }, enabled: true, openInNewTab: false, children: [] },
+          { id: "materials-architectural", labelEn: "Architectural & Interior", labelId: "Architectural & Interior", target: { type: "route", route: "materialsArchitectural" }, enabled: true, openInNewTab: false, children: [] },
+        ],
+      },
       { id: "wholesale", labelEn: "Wholesale", labelId: "Wholesale", target: { type: "route", route: "wholesale" }, enabled: true, openInNewTab: false, children: [] },
       { id: "about", labelEn: "About Us", labelId: "Tentang Kami", target: { type: "route", route: "about" }, enabled: true, openInNewTab: false, children: [] },
       { id: "journal", labelEn: "Journal", labelId: "Jurnal", target: { type: "route", route: "journal" }, enabled: true, openInNewTab: false, children: [] },

@@ -350,3 +350,65 @@ export const renderCustomerPasswordChangedEmail = (name: string): { html: string
     text: `Hi ${name.trim().split(/\s+/)[0] || name},\n\nThe password for your RENDI VIRGO customer account was changed successfully. If you did not make this change, reset your password immediately and contact our support team at https://rendivirgo.com/contact.`,
   };
 };
+
+export type MaterialInquiryEmailData = {
+  reference: string;
+  name: string;
+  email: string;
+  line: string;
+  requestType: string;
+  country: string;
+  company?: string | null;
+  website?: string | null;
+  formatSize?: string | null;
+  quantity?: string | null;
+  targetDate?: string | null;
+  currency?: string | null;
+  materials?: string[];
+  message: string;
+  shippingAddress?: string | null;
+};
+
+const inquiryField = (label: string, value: string | null | undefined): string =>
+  value ? `<p style="font-size:13px;line-height:1.6;margin:0 0 6px;"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>` : "";
+
+const inquiryDetails = (data: MaterialInquiryEmailData): string => `
+  <div style="margin:0 0 16px;padding:14px 16px;border:1px solid #e7e2d8;border-radius:10px;background:#fbfaf5;">
+    ${inquiryField("Reference", data.reference)}
+    ${inquiryField("Line", data.line)}
+    ${inquiryField("Request", data.requestType)}
+    ${inquiryField("Company", data.company)}
+    ${inquiryField("Website / Instagram", data.website)}
+    ${inquiryField("Country", data.country)}
+    ${inquiryField("Format / size", data.formatSize)}
+    ${inquiryField("Quantity", data.quantity)}
+    ${inquiryField("Target date", data.targetDate)}
+    ${inquiryField("Currency", data.currency)}
+    ${data.materials?.length ? inquiryField("Material preference", data.materials.join(", ")) : ""}
+    ${inquiryField("Sample shipping address", data.shippingAddress)}
+  </div>
+  <p style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#3d3931;margin:0;">${escapeHtml(data.message)}</p>`;
+
+export const renderMaterialInquiryCustomerEmail = (data: MaterialInquiryEmailData): string =>
+  layout({
+    heading: "We received your material request.",
+    intro: `Thank you, ${data.name}. Your reference is ${data.reference}. Our studio will review the request and reply by email.`,
+    body: `${inquiryDetails(data)}<p style="font-size:12px;line-height:1.6;color:#6f695e;margin:16px 0 0;">Reply to this email if you need to add a drawing, size or reference.</p>`,
+    footer: "RENDI VIRGO · Materials for makers and designers · rendivirgo.com",
+  });
+
+export const renderMaterialInquiryAdminEmail = (data: MaterialInquiryEmailData): string =>
+  layout({
+    heading: `New material inquiry — ${data.reference}`,
+    intro: `${data.name} (${data.email}) requested ${data.requestType.toLowerCase()} for ${data.line}.`,
+    body: inquiryDetails(data),
+    footer: "RENDI VIRGO admin notification",
+  });
+
+export const renderMaterialInquiryReplyEmail = (data: { name: string; reference: string; message: string }): string =>
+  layout({
+    heading: "A reply from the studio.",
+    intro: `Hello ${data.name}, this is a reply to material request ${data.reference}.`,
+    body: `<p style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#3d3931;margin:0;">${escapeHtml(data.message)}</p>`,
+    footer: "RENDI VIRGO · Materials for makers and designers · rendivirgo.com",
+  });

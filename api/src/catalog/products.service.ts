@@ -96,8 +96,8 @@ export class ProductsService {
       mohsHardness: product.mohsHardness,
       condition: product.condition,
       price: Number(product.price),
+      sellInWholesale: product.sellInWholesale,
       ...(includeTranslations ? {
-        sellInWholesale: product.sellInWholesale,
         isBulkMaterial: product.isBulkMaterial,
         sellInEtsy: product.sellInEtsy,
         wholesalePrice: product.wholesalePrice === null ? null : Number(product.wholesalePrice),

@@ -11,6 +11,7 @@ import {
   ChartColumn,
   ClipboardList,
   Files,
+  FileSearch,
   FolderTree,
   House,
   Image as ImageIcon,
@@ -33,6 +34,7 @@ import {
   ShieldCheck,
   Star,
   Store,
+  Tags,
   Truck,
   TriangleAlert,
   UsersRound,
@@ -42,7 +44,7 @@ import {
 import { apiFetch } from "./api";
 import { Toaster, toast } from "./toast";
 
-type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean; badge?: number; warning?: string };
+type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean; exclude?: string[]; badge?: number; warning?: string };
 
 type NavGroup = { label: string; items: NavItem[] };
 
@@ -130,7 +132,10 @@ export function AdminShell({
     }
   };
 
-  const isActive = (item: NavItem) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const isActive = (item: NavItem) => {
+    if (item.exclude?.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
+    return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
   const adminInitials = admin.name
     .trim()
     .split(/\s+/)
@@ -148,7 +153,8 @@ export function AdminShell({
     {
       label: "Catalog",
       items: [
-        { href: "/admin/products", label: "Products", icon: Package },
+        { href: "/admin/products", label: "Products", icon: Package, exclude: ["/admin/products/names"] },
+        { href: "/admin/products/names", label: "Product names", icon: Tags },
         { href: "/admin/categories", label: "Categories", icon: FolderTree },
         { href: "/admin/conditions", label: "Conditions", icon: ShieldCheck },
         { href: "/admin/catalog", label: "PDF catalog", icon: BookOpenText },
@@ -161,6 +167,7 @@ export function AdminShell({
         { href: "/admin/orders", label: "Orders", icon: ClipboardList },
         { href: "/admin/customers", label: "Customers", icon: UsersRound },
         { href: "/admin/wholesale", label: "Wholesale", icon: Store },
+        { href: "/admin/inquiries", label: "Material inquiries", icon: FileSearch },
         { href: "/admin/rough-materials", label: "Rough Materials", icon: Pickaxe },
         { href: "/admin/lapidary/requests", label: "Lapidary requests", icon: Scissors },
         { href: "/admin/discounts", label: "Discounts", icon: Percent },

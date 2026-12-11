@@ -8,14 +8,16 @@ import { HomeHero } from "@/components/home-hero";
 import type { HeroDocument } from "@/lib/hero-slides";
 import { HomeScrollMotion } from "@/components/home-scroll-motion";
 import { OwnerStory } from "@/components/owner-story";
+import { HomeMaterials } from "@/components/home-materials";
 import { useCopy, useLanguage } from "@/components/providers";
 import { WhatsAppPopup } from "@/components/whatsapp-popup";
 import { JournalCard } from "@/components/journal-card";
 import { type Product } from "@/lib/catalog";
 import type { ApiBlogPost, ApiTestimonial, SiteContent } from "@/lib/storefront";
 
-export function HomeContent({ featured, categories, spotlight, siteContent, testimonials, articles, whatsapp, whatsappSecondary, heroDocument }: {
+export function HomeContent({ featured, categories, spotlight, siteContent, testimonials, articles, whatsapp, whatsappSecondary, heroDocument, materialsImages }: {
   heroDocument: HeroDocument;
+  materialsImages: { dial: string; architectural: string };
   featured: Product[];
   spotlight: { slug: string; categorySlug: string; name: string; origin: string; imageUrl: string } | null;
   categories: Array<{ slug: string; name: string; imageUrl?: string | null; contentLocale: "en" | "id" }>;
@@ -96,6 +98,8 @@ export function HomeContent({ featured, categories, spotlight, siteContent, test
           </div>
         </section>
       ) : null}
+
+      <HomeMaterials dialImage={materialsImages.dial} architecturalImage={materialsImages.architectural} />
 
       <OwnerStory content={siteContent} />
 

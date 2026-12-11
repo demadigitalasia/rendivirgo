@@ -85,7 +85,7 @@ Konfigurasi **Storages** (agar foto produk tidak hilang saat redeploy):
 | Name | Destination |
 |---|---|
 | `rv-uploads` | `/app/uploads` |
-| `rv-lapidary-private` | `/data/private` |
+| `rv-lapidary-private` | `/data/private` (lapidary + material inquiry attachments) |
 
 Penyimpanan lapidary berisi referensi privat pelanggan dan lampiran progress. Jangan publikasikan volume ini melalui web server atau CDN.
 
@@ -172,7 +172,7 @@ Seed demo **tidak** ikut ke image produksi (seed bergantung pada data katalog fr
 
 - **Database**: Coolify → database `rv-postgres` → **Backups** → jadwalkan harian ke S3-compatible (Cloudflare R2 / Backblaze B2).
 - **Uploads**: volume `rv-uploads` ada di disk VPS. Idealnya pindahkan foto produk ke Cloudflare R2/S3 + CDN; selama masih lokal, sertakan `/var/lib/docker/volumes/...` dalam snapshot VPS mingguan.
-- **Lampiran lapidary privat**: volume `rv-lapidary-private` di `/data/private` harus ikut backup terenkripsi minimal mingguan dan diuji pemulihannya berkala. Jangan menyimpan salinan lampiran privat di bucket publik.
+- **Lampiran lapidary & material inquiry privat**: volume `rv-lapidary-private` di `/data/private` harus ikut backup terenkripsi minimal mingguan dan diuji pemulihannya berkala. Jangan menyimpan salinan lampiran privat di bucket publik.
 
 ## 8. Update aplikasi
 
