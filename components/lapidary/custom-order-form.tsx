@@ -639,6 +639,7 @@ export function CustomOrderForm({ language: _language }: { language: Language })
         else if (shapePreviewKey === pickerKey) setShapePreviewKey(null);
       }}><Image src={shape.value === "custom" ? "/images/lapidary/shapes/custom.png" : matchedPair ? `/models/lapidary/${shape.value}-v1/matched-pair-front-v1.png` : `/models/lapidary/${shape.value}-v1/front-v${cabochonAssetVersion(shape.value)}.png`} alt="" width={72} height={72} sizes="72px" /><span>{isId ? shape.id : shape.en}</span><span className="lapidary-shape-picker__check" aria-hidden="true">✓</span></button>;
     return <div className="lapidary-shape-picker-group">
+      {shapePickerExpanded ? afterSummary : null}
       {shapePickerExpanded ? <fieldset className="lapidary-shape-picker"><legend>{label}</legend>
         <p className="lapidary-shape-scroll-hint">{t(`Search or scroll to explore all ${standardCabochonKeys.length} shapes`, `Cari atau scroll untuk melihat seluruh ${standardCabochonKeys.length} bentuk`)} <span aria-hidden="true">↕</span></p>
         <label className="lapidary-shape-search" htmlFor={searchId}>{t("Find a shape", "Cari bentuk")}<input id={searchId} type="search" value={searchValue} onChange={(event) => setShapeSearches((current) => ({ ...current, [pickerKey]: event.target.value }))} placeholder={t("Search by shape name", "Cari berdasarkan nama bentuk")} /></label>
