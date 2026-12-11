@@ -1814,6 +1814,10 @@
     .testimonial-card figcaption span, .testimonial-card figcaption strong,
     .lapidary-hero__note, .lapidary-hero__visual figcaption, .lapidary-hero__visual figcaption span,
     .materials-process__note, .lapidary-form__full small, .materials-inquiry__materials legend,
-    .lapidary-form__full > p, .lapidary-form__privacy
+    .lapidary-form__full > p, .lapidary-form__privacy,
+    .icon-button--bag span, .checkout-summary__edit, .checkout-summary__quantity,
+    .checkout-summary__totals .summary-row, .checkout-summary__totals .summary-row *,
+    .payment-method-option__copy small, .site-footer__payment-note,
+    .wholesale-store__cart-copy strong, .wholesale-store__cart-copy > span, .wholesale-store__cart-cta
   ) { font-size: 12px !important; }
 }
