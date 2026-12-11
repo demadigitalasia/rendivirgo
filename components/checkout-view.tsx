@@ -26,6 +26,7 @@ import {
   writeLastOrder,
   type StoredOrder,
 } from "@/lib/checkout-recovery";
+import { toAnalyticsItem, trackEvent } from "@/lib/analytics";
 
 const CHECKOUT_DRAFT_KEY = "rv.checkoutDraft";
 
@@ -224,6 +225,19 @@ export function CheckoutView() {
     [],
   );
 
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !cartHydrated || !lines.length || searchParams.has("paypal")) return;
+    if (isWholesaleCheckout && wholesaleAccessStatus !== "approved") return;
+    checkoutTracked.current = true;
+    trackEvent("begin_checkout", {
+      currency: "USD",
+      value: subtotal,
+      channel: isWholesaleCheckout ? "wholesale" : "retail",
+      items: lines.map((line) => toAnalyticsItem(line, line.quantity)),
+    });
+  }, [cartHydrated, lines, subtotal, searchParams, isWholesaleCheckout, wholesaleAccessStatus]);
+
   useEffect(() => {
     if (handledReturn.current) return;
     const mode = searchParams.get("paypal");
@@ -276,6 +290,14 @@ export function CheckoutView() {
         if (stored && stored.orderId === (payload.orderId ?? orderId)) {
           writeLastOrder({ ...stored, paymentStatus: paid ? "Paid" : "Pending" }, checkoutScope);
         }
+        if (paid) {
+          trackEvent("purchase", {
+            transaction_id: payload.orderNumber ?? stored?.orderNumber ?? orderId,
+            currency: "USD",
+            value: Number(payload.total ?? stored?.total ?? 0),
+            channel: isWholesaleCheckout ? "wholesale" : "retail",
+          });
+        }
         setResult({
           orderId: payload.orderId ?? orderId,
           orderNumber: payload.orderNumber ?? stored?.orderNumber ?? "",
@@ -300,7 +322,7 @@ export function CheckoutView() {
         setCapturing(false);
       }
     })();
-  }, [searchParams, clearCart, checkoutScope, t]);
+  }, [searchParams, clearCart, checkoutScope, isWholesaleCheckout, t]);
 
   const recoverCheckout = useCallback(async () => {
     setRecoveryStatus("checking");

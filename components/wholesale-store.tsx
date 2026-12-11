@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { ArrowIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ChevronIcon, CloseIcon, PlusIcon, RefreshIcon, SearchIcon, SparkleIcon } from "@/components/icons";
@@ -536,6 +537,7 @@ export function WholesaleStore({ initialCatalog }: { initialCatalog: PublicWhole
       : (id ? "Memeriksa akses…" : "Checking your access…"),
     actionLabel: viewer === "Rejected" ? (id ? "Perbarui pengajuan" : "Update application") : (id ? "Tambah ke pesanan" : "Add to order"),
     onAction: (slug) => {
+      trackEvent("wholesale_gate", { state: viewer });
       if (viewer === "guest") router.push(localizedPath(`/account/login?next=${returnPath(slug)}`, language));
       else if (viewer === "unavailable") setReloadKey((key) => key + 1);
       else if (viewer === "None" || viewer === "Pending" || viewer === "Rejected") showApplication();

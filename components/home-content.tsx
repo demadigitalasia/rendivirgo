@@ -137,7 +137,10 @@ export function HomeContent({ featured, categories, spotlight, siteContent, test
 
       <section className="page-container home-closing" data-home-stagger>
         <div className="eyebrow">{t.home.closingEyebrow}</div><h2>{t.home.closingTitle}</h2>
-        <Link href="/shop" className="button">{t.home.heroCta}<ArrowIcon /></Link>
+        <div className="home-closing__actions">
+          <Link href="/shop" className="button">{t.home.heroCta}<ArrowIcon /></Link>
+          <Link href="/materials" className="button button--outline">{t.home.closingSamples}<ArrowIcon /></Link>
+        </div>
         <LeafIcon />
       </section>
       <WhatsAppPopup phone={whatsapp} secondaryPhone={whatsappSecondary} />
