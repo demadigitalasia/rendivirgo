@@ -511,9 +511,8 @@ export async function getProductsWithStatus(query: ProductQuery = {}, options?: 
 
 /** Studio photo of real rough stock, used where a line has no finished photography yet. */
 export async function getRoughMaterialPhoto(match: RegExp): Promise<{ src: string; alt: string } | null> {
-  const materials = await apiGet<RoughMaterial[]>("/api/rough-materials");
-  if (!Array.isArray(materials)) return null;
-  const material = materials.find((entry) => match.test(entry.name) && entry.images?.[0]);
+  const response = await apiGet<{ items: RoughMaterial[] }>("/api/rough-materials");
+  const material = response?.items?.find((entry) => match.test(entry.name) && entry.images?.[0]);
   return material ? { src: material.images[0], alt: `Rough ${material.name}` } : null;
 }
 
