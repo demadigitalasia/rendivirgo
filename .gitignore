@@ -14,3 +14,9 @@ tsconfig.tsbuildinfo
 output/
 tmp/
 private-uploads/
+
+# heavy production media and local tool workspaces (never commit)
+deliverables/
+.video_agent/
+.zcode/
+.opencode/node_modules/
