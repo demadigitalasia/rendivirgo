@@ -38,6 +38,10 @@
   "exclude": [
     "node_modules",
     "api",
-    ".refact"
+    ".refact",
+    "deliverables",
+    "reports",
+    "agent-workspaces",
+    "tmp"
   ]
 }

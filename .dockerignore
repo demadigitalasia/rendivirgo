@@ -16,8 +16,7 @@ public/social
 .env
 .env.*
 !.env.example
-AUDIT-FRONTEND.md
-SOCIAL-MEDIA-STYLE.md
+docs/archive
 DEPLOY-COOLIFY.md
 Dockerfile
 .dockerignore
