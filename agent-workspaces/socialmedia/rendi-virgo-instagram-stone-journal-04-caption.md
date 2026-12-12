@@ -18,4 +18,4 @@ Jelajahi koleksinya di rendivirgo.com.
 #RendiVirgo #NaturalStones #MossAgate #TheStoneJournal
 
 ## Visual note
-Uses the project's moss-agate editorial artwork for an editorial post, not as a specific product-for-sale image. Palette, wordmark, typography, and CTA follow `SOCIAL-MEDIA-STYLE.md`.
+Uses the project's moss-agate editorial artwork for an editorial post, not as a specific product-for-sale image. Palette, wordmark, typography, and CTA follow `docs/archive/SOCIAL-MEDIA-STYLE.md`.
