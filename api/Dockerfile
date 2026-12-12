@@ -42,6 +42,7 @@ COPY --from=builder /app/generated ./generated
 COPY --from=builder /app/dist ./dist
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
+COPY assets ./assets
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh && mkdir -p uploads /data/private/lapidary /data/private/material-inquiries && chown -R node:node /app /data/private
 

@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { assertPriceFreeQuery, PUBLIC_WHOLESALE_WHERE, toPublicWholesaleItem } from "./wholesale-public";
 import { wholesalePriceQuery } from "./wholesale-catalog-price";
+import { readWholesaleMinimums } from "./wholesale-minimums";
 import { ConfigService } from "@nestjs/config";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Prisma, type OrderStatus } from "../../generated/prisma";
@@ -341,17 +342,7 @@ export class OrdersService {
   }
 
   async wholesaleMinimums() {
-    const rows = await this.prisma.siteSetting.findMany({
-      where: { key: { in: ["wholesale.minimumSubtotalUsd", "wholesale.minimumPieces"] } },
-      select: { key: true, value: true },
-    });
-    const values = new Map(rows.map((row) => [row.key, row.value]));
-    const subtotal = Number(values.get("wholesale.minimumSubtotalUsd") ?? 300);
-    const pieces = Number(values.get("wholesale.minimumPieces") ?? 100);
-    return {
-      minimumSubtotalUsd: Number.isFinite(subtotal) && subtotal >= 0 ? subtotal : 300,
-      minimumPieces: Number.isInteger(pieces) && pieces >= 0 ? pieces : 100,
-    };
+    return readWholesaleMinimums(this.prisma);
   }
 
   async updateWholesaleMinimums(input: { minimumSubtotalUsd: number; minimumPieces: number }, context: AuditContext) {

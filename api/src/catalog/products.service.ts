@@ -14,6 +14,8 @@ import {
   UpdateProductDto,
 } from "./dto/product.dto";
 import { CatalogPdfService } from "./catalog-pdf.service";
+import { readWholesaleMinimums } from "../orders/wholesale-minimums";
+import { ROUGH_MAX_TYPES, ROUGH_MINIMUM_KG } from "../rough-materials/rough-materials.quote";
 import type { StorefrontLanguage } from "../common/utils/storefront-language";
 import { EtsyIntegrationService } from "../etsy/etsy-integration.service";
 
@@ -210,6 +212,10 @@ export class ProductsService {
     if (query.stockModel) where.stockModel = query.stockModel;
     if (query.condition) where.condition = query.condition;
     if (query.featured !== undefined) where.featured = query.featured;
+    if (query.channel === "wholesale") {
+      where.sellInWholesale = true;
+      where.isBulkMaterial = false;
+    }
 
     if (
       query.minWeightGram !== undefined ||
@@ -291,6 +297,17 @@ export class ProductsService {
     if (!ids.length && !query.all) {
       throw new BadRequestException("Select products or choose all filtered products for the catalog");
     }
+    const includePrice = query.includePrice !== false;
+
+    if (query.kind === "rough") {
+      const materials = await this.prisma.roughMaterial.findMany({
+        where: { isPublished: true, isAvailable: true, ...(ids.length && !query.all ? { id: { in: ids } } : {}) },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        take: 500,
+      });
+      if (!materials.length) throw new BadRequestException("No published, available rough materials matched the catalog selection");
+      return this.catalogPdf.rough(materials, includePrice, { minimumKg: ROUGH_MINIMUM_KG, maxTypes: ROUGH_MAX_TYPES });
+    }
 
     const filterQuery: ProductQueryDto = {
       page: 1,
@@ -303,16 +320,21 @@ export class ProductsService {
       inStock: true,
       sort: query.sort,
     };
-    const baseWhere = this.buildWhere(filterQuery, true);
+    const wholesale = query.kind === "wholesale";
+    const baseWhere = wholesale
+      ? this.buildWhere({ ...filterQuery, status: "Published", channel: "wholesale" }, false)
+      : this.buildWhere(filterQuery, true);
     const where: Prisma.ProductWhereInput = ids.length && !query.all ? { AND: [baseWhere, { id: { in: ids } }] } : baseWhere;
     const orderBy = sortMap[query.sort ?? "name"] ?? sortMap.name;
     const products = await this.prisma.product.findMany({ where, orderBy, include: productInclude, take: 500 });
 
     if (!products.length) {
-      throw new BadRequestException("No published in-stock products matched the catalog selection");
+      throw new BadRequestException(`No published in-stock ${wholesale ? "wholesale " : ""}products matched the catalog selection`);
     }
 
-    return this.catalogPdf.generate(products, { includePrice: query.includePrice !== false });
+    return wholesale
+      ? this.catalogPdf.wholesale(products, includePrice, await readWholesaleMinimums(this.prisma))
+      : this.catalogPdf.retail(products, includePrice);
   }
 
   async getPublicBySlug(slug: string, language: StorefrontLanguage = "en") {
