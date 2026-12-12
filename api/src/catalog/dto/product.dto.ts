@@ -418,9 +418,18 @@ export class ProductQueryDto {
   @IsOptional()
   @IsEnum(["featured", "newest", "oldest", "price-asc", "price-desc", "name", "weight-desc"])
   sort?: "featured" | "newest" | "oldest" | "price-asc" | "price-desc" | "name" | "weight-desc";
+
+  /** Admin lists only: limit to one sales channel. */
+  @IsOptional()
+  @IsEnum(["wholesale"])
+  channel?: "wholesale";
 }
 
 export class CatalogPdfQueryDto {
+  @IsOptional()
+  @IsEnum(["retail", "wholesale", "rough"])
+  kind: "retail" | "wholesale" | "rough" = "retail";
+
   @IsOptional()
   @IsString()
   ids?: string;
